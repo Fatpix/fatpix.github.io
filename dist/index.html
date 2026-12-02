@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css?v=3.0">
-<link rel="stylesheet" href="css/style.css?v=4.5">
+<link rel="stylesheet" href="css/style.css?v=5.1">
 </head>
 <body class="pagina-home hero-under-header"><script>try{var r=false,n=performance.getEntriesByType('navigation')[0];if(n)r=(n.type==='reload');else if(performance.navigation)r=(performance.navigation.type===1);if(document.referrer&&new URL(document.referrer).origin===window.location.origin&&sessionStorage.getItem('portfolio_loader_shown')&&!r){document.documentElement.classList.add('skip-loader');}}catch(e){}</script><div id="loader" aria-hidden="true"><div class="loader-inner"><div class="loader-log" id="loaderLog"></div><div class="loader-barra"><div class="loader-fill" id="loaderFill"></div></div><p class="loader-pct" id="loaderPct">0%</p></div></div>
 <div id="pageLoader" class="page-loader" aria-hidden="true">
@@ -498,6 +498,91 @@
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress, { passive: true });
     updateProgress();
+  }
+
+  // ── Horizontal sticky scroll per galleria progetti (offset: ["start start", "end end"]) ──
+  var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
+  if (hContainers.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    hContainers.forEach(function(container) {
+      var sticky = container.querySelector('.showcase-h-sticky');
+      var track = container.querySelector('.showcase-h-track');
+      var items = container.querySelectorAll('.showcase-h-item');
+      if (!sticky || !track || items.length <= 1) {
+        container.classList.add('is-single');
+        return;
+      }
+
+      var posStart = 0;
+      var posEnd = 0;
+      var stickyTop = 0;
+      var scrollable = 1;
+      var currentX = 0;
+      var targetX = 0;
+      var rafId = null;
+
+      function updateTarget() {
+        var rect = container.getBoundingClientRect();
+        var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+        targetX = posStart + progress * (posEnd - posStart);
+      }
+
+      function measure() {
+        var stickyW = sticky.clientWidth || window.innerWidth;
+        var showcaseRoot = container.closest('.progetto-showcase') || container;
+        if (window.innerWidth > 704) {
+          var heroEl = document.querySelector('.progetto-hero-media');
+          var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
+          var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
+          var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+          showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
+        } else {
+          showcaseRoot.style.removeProperty('--showcase-h');
+        }
+
+        var firstItem = items[0];
+        var lastItem = items[items.length - 1];
+        var stickyH = sticky.offsetHeight || 400;
+        var minTop = window.innerWidth <= 704 ? 84 : 76;
+        stickyTop = Math.max(minTop, Math.round((window.innerHeight - stickyH) / 2));
+        sticky.style.top = stickyTop + 'px';
+        posStart = Math.max(0, (stickyW - firstItem.offsetWidth) / 2);
+        posEnd = (stickyW - lastItem.offsetWidth) / 2 - lastItem.offsetLeft;
+        var totalDistance = Math.abs(posEnd - posStart);
+        var travelRunway = Math.max(totalDistance * 0.9, 240);
+        container.style.height = Math.round(stickyH + travelRunway) + 'px';
+        scrollable = Math.max(1, container.offsetHeight - stickyH);
+        updateTarget();
+        currentX = targetX;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+      }
+
+      function tick() {
+        rafId = null;
+        updateTarget();
+        var diff = targetX - currentX;
+        if (Math.abs(diff) < 0.25) {
+          currentX = targetX;
+          track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+          return;
+        }
+        currentX += diff * 0.22;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onScroll() {
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      measure();
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(measure);
+        ro.observe(track);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', measure, { passive: true });
+      window.addEventListener('load', measure, { passive: true });
+    });
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──

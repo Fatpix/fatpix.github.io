@@ -390,7 +390,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=4.5">
+<link rel="stylesheet" href="${p}css/style.css?v=5.1">
 </head>
 <body${bodyCls}>
 ${pageLoaderHtml}
@@ -793,6 +793,91 @@ ${body}
     updateProgress();
   }
 
+  // ── Horizontal sticky scroll per galleria progetti (offset: ["start start", "end end"]) ──
+  var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
+  if (hContainers.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    hContainers.forEach(function(container) {
+      var sticky = container.querySelector('.showcase-h-sticky');
+      var track = container.querySelector('.showcase-h-track');
+      var items = container.querySelectorAll('.showcase-h-item');
+      if (!sticky || !track || items.length <= 1) {
+        container.classList.add('is-single');
+        return;
+      }
+
+      var posStart = 0;
+      var posEnd = 0;
+      var stickyTop = 0;
+      var scrollable = 1;
+      var currentX = 0;
+      var targetX = 0;
+      var rafId = null;
+
+      function updateTarget() {
+        var rect = container.getBoundingClientRect();
+        var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+        targetX = posStart + progress * (posEnd - posStart);
+      }
+
+      function measure() {
+        var stickyW = sticky.clientWidth || window.innerWidth;
+        var showcaseRoot = container.closest('.progetto-showcase') || container;
+        if (window.innerWidth > 704) {
+          var heroEl = document.querySelector('.progetto-hero-media');
+          var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
+          var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
+          var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+          showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
+        } else {
+          showcaseRoot.style.removeProperty('--showcase-h');
+        }
+
+        var firstItem = items[0];
+        var lastItem = items[items.length - 1];
+        var stickyH = sticky.offsetHeight || 400;
+        var minTop = window.innerWidth <= 704 ? 84 : 76;
+        stickyTop = Math.max(minTop, Math.round((window.innerHeight - stickyH) / 2));
+        sticky.style.top = stickyTop + 'px';
+        posStart = Math.max(0, (stickyW - firstItem.offsetWidth) / 2);
+        posEnd = (stickyW - lastItem.offsetWidth) / 2 - lastItem.offsetLeft;
+        var totalDistance = Math.abs(posEnd - posStart);
+        var travelRunway = Math.max(totalDistance * 0.9, 240);
+        container.style.height = Math.round(stickyH + travelRunway) + 'px';
+        scrollable = Math.max(1, container.offsetHeight - stickyH);
+        updateTarget();
+        currentX = targetX;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+      }
+
+      function tick() {
+        rafId = null;
+        updateTarget();
+        var diff = targetX - currentX;
+        if (Math.abs(diff) < 0.25) {
+          currentX = targetX;
+          track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+          return;
+        }
+        currentX += diff * 0.22;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onScroll() {
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      measure();
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(measure);
+        ro.observe(track);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', measure, { passive: true });
+      window.addEventListener('load', measure, { passive: true });
+    });
+  }
+
   // ── Custom Pixel Video Player (Fatpix Style) ──
   function initPixelVideoPlayers() {
     var videos = document.querySelectorAll('video');
@@ -1134,24 +1219,62 @@ lavori.forEach((l, i) => {
   const heroHtml = m.hero ? `<div class="progetto-hero-media">${renderMedia(m.hero, `Hero di ${m.titolo}`, { priority: true, lazy: false })}</div>` : '';
   const conceptHtml = m.concept ? `<div class="progetto-concept-media">${renderMedia(m.concept, `Concept di ${m.titolo}`, { lazy: false })}</div>` : '';
 
-  const webImgs = [m.web_01, m.web_02].filter(Boolean);
-  const finalWeb = webImgs.length ? webImgs : list(m.schermi_web);
-  const webHtml = finalWeb.map(f => `<div class="showcase-item showcase-full">${renderMedia(f, '', { lazy: true })}</div>`).join('\n');
+  const allowedFormats = new Set(['auto', 'orizzontale', 'panoramico', 'banner', 'verticale', 'mobile', 'quadrato']);
+  const normalizeFmt = (val, fallback = 'auto') => {
+    const k = String(val || '').trim().toLowerCase();
+    return allowedFormats.has(k) ? k : fallback;
+  };
 
-  const bannerHtml = m.banner ? `<div class="showcase-item showcase-banner">${renderMedia(m.banner, '', { lazy: true })}</div>` : '';
+  const showcaseItems = [];
+  if (Array.isArray(m.galleria) && m.galleria.length) {
+    m.galleria.forEach((entry, idx) => {
+      const src = typeof entry === 'string' ? entry.trim() : String(entry?.file || entry?.media || '').trim();
+      if (!src) return;
+      const fmt = typeof entry === 'object' ? normalizeFmt(entry.formato, 'auto') : 'auto';
+      const cap = typeof entry === 'object' ? String(entry.didascalia || '').trim() : '';
+      showcaseItems.push({ src, fmt, label: cap });
+    });
+  }
 
-  const mobImgs = [m.mobile_01, m.mobile_02].filter(Boolean);
-  const finalMob = mobImgs.length ? mobImgs : list(m.schermi_mobile);
-  const mobileHtml = finalMob.length ? `<div class="showcase-grid-2 showcase-mobile">${finalMob.map(f => `<div class="showcase-col">${renderMedia(f, '', { lazy: true })}</div>`).join('\n')}</div>` : '';
+  if (!showcaseItems.length) {
+    const webImgs = [m.web_01, m.web_02].filter(Boolean);
+    const finalWeb = webImgs.length ? webImgs : list(m.schermi_web);
+    const mobImgs = [m.mobile_01, m.mobile_02].filter(Boolean);
+    const finalMob = mobImgs.length ? mobImgs : list(m.schermi_mobile);
+    const merchList = [m.merch_01, m.merch_02].filter(Boolean);
+    const finalMerch = merchList.length ? merchList : list(m.merch);
+    const fallbackImgs = list(m.immagini);
 
-  const merchList = [m.merch_01, m.merch_02].filter(Boolean);
-  const finalMerch = merchList.length ? merchList : list(m.merch);
-  const merchHtml = finalMerch.length ? `<div class="showcase-grid-2 showcase-merch">${finalMerch.map(f => `<div class="showcase-col">${renderMedia(f, '', { lazy: true })}</div>`).join('\n')}</div>` : '';
+    finalWeb.forEach((f, idx) => showcaseItems.push({ src: f, fmt: 'orizzontale', label: finalWeb.length > 1 ? `Web 0${idx + 1}` : 'Web Experience' }));
+    if (m.banner) showcaseItems.push({ src: m.banner, fmt: 'banner', label: 'Campaign Banner' });
+    finalMob.forEach((f, idx) => showcaseItems.push({ src: f, fmt: 'mobile', label: finalMob.length > 1 ? `Mobile 0${idx + 1}` : 'Mobile' }));
+    finalMerch.forEach((f, idx) => showcaseItems.push({ src: f, fmt: 'verticale', label: finalMerch.length > 1 ? `Merchandise 0${idx + 1}` : 'Merchandise' }));
+    if (!showcaseItems.length) {
+      fallbackImgs.forEach((f, idx) => showcaseItems.push({ src: f, fmt: 'auto', label: `View ${String(idx + 1).padStart(2, '0')}` }));
+    }
+  }
 
-  const fallbackImgs = list(m.immagini);
-  const fallbackHtml = (!finalWeb.length && !m.banner && !finalMob.length && !finalMerch.length)
-    ? fallbackImgs.map(f => `<div class="showcase-item">${renderMedia(f, '', { lazy: true })}</div>`).join('\n')
-    : '';
+  const showcaseSlidesHtml = showcaseItems.map((item, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const lblHtml = item.label ? `<span class="showcase-h-label">${esc(item.label)}</span>` : '';
+    return `<figure class="showcase-h-item">
+      <div class="showcase-h-media fmt-${item.fmt}">${renderMedia(item.src, `${m.titolo}${item.label ? ` — ${item.label}` : ''}`, { lazy: false })}</div>
+      <figcaption class="showcase-h-caption">
+        <span class="showcase-h-num">${num}</span>
+        ${lblHtml}
+      </figcaption>
+    </figure>`;
+  }).join('\n');
+
+  const showcaseHtml = showcaseItems.length ? `<section class="progetto-showcase" aria-label="Galleria del progetto">
+  <div class="showcase-h-scroll" data-showcase-horizontal>
+    <div class="showcase-h-sticky">
+      <div class="showcase-h-track">
+        ${showcaseSlidesHtml}
+      </div>
+    </div>
+  </div>
+</section>` : '';
 
   const detailBody = `<article class="progetto-dettaglio">
 <header class="progetto-testata">
@@ -1171,13 +1294,7 @@ lavori.forEach((l, i) => {
   </div>
 </div>
 
-<div class="progetto-showcase">
-  ${webHtml}
-  ${bannerHtml}
-  ${mobileHtml}
-  ${merchHtml}
-  ${fallbackHtml}
-</div>
+${showcaseHtml}
 
 ${nav}
 </article>`;

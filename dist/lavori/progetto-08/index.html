@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="preload" href="../../fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/tokens.css?v=3.0">
-<link rel="stylesheet" href="../../css/style.css?v=4.5">
+<link rel="stylesheet" href="../../css/style.css?v=5.1">
 </head>
 <body class="pagina-progetto">
 <div id="pageLoader" class="page-loader" aria-hidden="true">
@@ -117,16 +117,63 @@
   </div>
 </div>
 
-<div class="progetto-showcase">
-  <div class="showcase-item showcase-full"><img src="web-01.svg" alt="" loading="lazy" decoding="async"></div>
-<div class="showcase-item showcase-full"><img src="web-02.svg" alt="" loading="lazy" decoding="async"></div>
-  <div class="showcase-item showcase-banner"><img src="banner.svg" alt="" loading="lazy" decoding="async"></div>
-  <div class="showcase-grid-2 showcase-mobile"><div class="showcase-col"><img src="mobile-01.svg" alt="" loading="lazy" decoding="async"></div>
-<div class="showcase-col"><img src="mobile-02.svg" alt="" loading="lazy" decoding="async"></div></div>
-  <div class="showcase-grid-2 showcase-merch"><div class="showcase-col"><img src="merch-01.svg" alt="" loading="lazy" decoding="async"></div>
-<div class="showcase-col"><img src="merch-02.svg" alt="" loading="lazy" decoding="async"></div></div>
-  
-</div>
+<section class="progetto-showcase" aria-label="Galleria del progetto">
+  <div class="showcase-h-scroll" data-showcase-horizontal>
+    <div class="showcase-h-sticky">
+      <div class="showcase-h-track">
+        <figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-orizzontale"><img src="web-01.svg" alt="Progetto 8 — Web 01" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">01</span>
+    <span class="showcase-h-label">Web 01</span>
+  </figcaption>
+</figure>
+<figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-orizzontale"><img src="web-02.svg" alt="Progetto 8 — Web 02" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">02</span>
+    <span class="showcase-h-label">Web 02</span>
+  </figcaption>
+</figure>
+<figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-banner"><img src="banner.svg" alt="Progetto 8 — Campaign Banner" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">03</span>
+    <span class="showcase-h-label">Campaign Banner</span>
+  </figcaption>
+</figure>
+<figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-mobile"><img src="mobile-01.svg" alt="Progetto 8 — Mobile 01" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">04</span>
+    <span class="showcase-h-label">Mobile 01</span>
+  </figcaption>
+</figure>
+<figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-mobile"><img src="mobile-02.svg" alt="Progetto 8 — Mobile 02" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">05</span>
+    <span class="showcase-h-label">Mobile 02</span>
+  </figcaption>
+</figure>
+<figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-verticale"><img src="merch-01.svg" alt="Progetto 8 — Merchandise 01" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">06</span>
+    <span class="showcase-h-label">Merchandise 01</span>
+  </figcaption>
+</figure>
+<figure class="showcase-h-item">
+  <div class="showcase-h-media fmt-verticale"><img src="merch-02.svg" alt="Progetto 8 — Merchandise 02" loading="eager" decoding="async"></div>
+  <figcaption class="showcase-h-caption">
+    <span class="showcase-h-num">07</span>
+    <span class="showcase-h-label">Merchandise 02</span>
+  </figcaption>
+</figure>
+      </div>
+    </div>
+  </div>
+</section>
 
 <nav class="sequenza" aria-label="More works">
   <a class="sequenza-item is-prev" href="../progetto-07/">
@@ -485,6 +532,91 @@
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress, { passive: true });
     updateProgress();
+  }
+
+  // ── Horizontal sticky scroll per galleria progetti (offset: ["start start", "end end"]) ──
+  var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
+  if (hContainers.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    hContainers.forEach(function(container) {
+      var sticky = container.querySelector('.showcase-h-sticky');
+      var track = container.querySelector('.showcase-h-track');
+      var items = container.querySelectorAll('.showcase-h-item');
+      if (!sticky || !track || items.length <= 1) {
+        container.classList.add('is-single');
+        return;
+      }
+
+      var posStart = 0;
+      var posEnd = 0;
+      var stickyTop = 0;
+      var scrollable = 1;
+      var currentX = 0;
+      var targetX = 0;
+      var rafId = null;
+
+      function updateTarget() {
+        var rect = container.getBoundingClientRect();
+        var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+        targetX = posStart + progress * (posEnd - posStart);
+      }
+
+      function measure() {
+        var stickyW = sticky.clientWidth || window.innerWidth;
+        var showcaseRoot = container.closest('.progetto-showcase') || container;
+        if (window.innerWidth > 704) {
+          var heroEl = document.querySelector('.progetto-hero-media');
+          var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
+          var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
+          var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+          showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
+        } else {
+          showcaseRoot.style.removeProperty('--showcase-h');
+        }
+
+        var firstItem = items[0];
+        var lastItem = items[items.length - 1];
+        var stickyH = sticky.offsetHeight || 400;
+        var minTop = window.innerWidth <= 704 ? 84 : 76;
+        stickyTop = Math.max(minTop, Math.round((window.innerHeight - stickyH) / 2));
+        sticky.style.top = stickyTop + 'px';
+        posStart = Math.max(0, (stickyW - firstItem.offsetWidth) / 2);
+        posEnd = (stickyW - lastItem.offsetWidth) / 2 - lastItem.offsetLeft;
+        var totalDistance = Math.abs(posEnd - posStart);
+        var travelRunway = Math.max(totalDistance * 0.9, 240);
+        container.style.height = Math.round(stickyH + travelRunway) + 'px';
+        scrollable = Math.max(1, container.offsetHeight - stickyH);
+        updateTarget();
+        currentX = targetX;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+      }
+
+      function tick() {
+        rafId = null;
+        updateTarget();
+        var diff = targetX - currentX;
+        if (Math.abs(diff) < 0.25) {
+          currentX = targetX;
+          track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+          return;
+        }
+        currentX += diff * 0.22;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onScroll() {
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      measure();
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(measure);
+        ro.observe(track);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', measure, { passive: true });
+      window.addEventListener('load', measure, { passive: true });
+    });
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──

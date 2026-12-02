@@ -368,7 +368,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="apple-touch-icon" href="__P__apple-touch-icon.png">
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=4.5">
+<link rel="stylesheet" href="__P__css/style.css?v=5.1">
 </head>
 <body__BODY_CLASS__>
 __PAGE_LOADER_HTML__
@@ -767,6 +767,91 @@ __BODY__
     updateProgress();
   }
 
+  // ── Horizontal sticky scroll per galleria progetti (offset: ["start start", "end end"]) ──
+  var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
+  if (hContainers.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    hContainers.forEach(function(container) {
+      var sticky = container.querySelector('.showcase-h-sticky');
+      var track = container.querySelector('.showcase-h-track');
+      var items = container.querySelectorAll('.showcase-h-item');
+      if (!sticky || !track || items.length <= 1) {
+        container.classList.add('is-single');
+        return;
+      }
+
+      var posStart = 0;
+      var posEnd = 0;
+      var stickyTop = 0;
+      var scrollable = 1;
+      var currentX = 0;
+      var targetX = 0;
+      var rafId = null;
+
+      function updateTarget() {
+        var rect = container.getBoundingClientRect();
+        var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+        targetX = posStart + progress * (posEnd - posStart);
+      }
+
+      function measure() {
+        var stickyW = sticky.clientWidth || window.innerWidth;
+        var showcaseRoot = container.closest('.progetto-showcase') || container;
+        if (window.innerWidth > 704) {
+          var heroEl = document.querySelector('.progetto-hero-media');
+          var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
+          var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
+          var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+          showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
+        } else {
+          showcaseRoot.style.removeProperty('--showcase-h');
+        }
+
+        var firstItem = items[0];
+        var lastItem = items[items.length - 1];
+        var stickyH = sticky.offsetHeight || 400;
+        var minTop = window.innerWidth <= 704 ? 84 : 76;
+        stickyTop = Math.max(minTop, Math.round((window.innerHeight - stickyH) / 2));
+        sticky.style.top = stickyTop + 'px';
+        posStart = Math.max(0, (stickyW - firstItem.offsetWidth) / 2);
+        posEnd = (stickyW - lastItem.offsetWidth) / 2 - lastItem.offsetLeft;
+        var totalDistance = Math.abs(posEnd - posStart);
+        var travelRunway = Math.max(totalDistance * 0.9, 240);
+        container.style.height = Math.round(stickyH + travelRunway) + 'px';
+        scrollable = Math.max(1, container.offsetHeight - stickyH);
+        updateTarget();
+        currentX = targetX;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+      }
+
+      function tick() {
+        rafId = null;
+        updateTarget();
+        var diff = targetX - currentX;
+        if (Math.abs(diff) < 0.25) {
+          currentX = targetX;
+          track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+          return;
+        }
+        currentX += diff * 0.22;
+        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onScroll() {
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      measure();
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(measure);
+        ro.observe(track);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', measure, { passive: true });
+      window.addEventListener('load', measure, { passive: true });
+    });
+  }
+
   // ── Custom Pixel Video Player (Fatpix Style) ──
   function initPixelVideoPlayers() {
     var videos = document.querySelectorAll('video');
@@ -1156,24 +1241,75 @@ for i, l in enumerate(lavori):
     concept_img = m.get('concept')
     concept_html = f'<div class="progetto-concept-media">{render_media(concept_img, f"Concept di {t_val}", lazy=False)}</div>' if concept_img else ''
 
-    raw_web = [m.get('web_01'), m.get('web_02')]
-    web_imgs = [x for x in raw_web if x] or [x.strip() for x in m.get('schermi_web', '').split(',') if x.strip()]
-    web_html = '\n'.join([f'<div class="showcase-item showcase-full">{render_media(img, "", lazy=True)}</div>' for img in web_imgs])
+    allowed_formats = {'auto', 'orizzontale', 'panoramico', 'banner', 'verticale', 'mobile', 'quadrato'}
+    def normalize_fmt(val, fallback='auto'):
+        k = str(val or '').strip().lower()
+        return k if k in allowed_formats else fallback
 
-    banner_img = m.get('banner')
-    banner_html = f'<div class="showcase-item showcase-banner">{render_media(banner_img, "", lazy=True)}</div>' if banner_img else ''
+    showcase_items = []
+    raw_galleria = m.get('galleria')
+    if isinstance(raw_galleria, list) and raw_galleria:
+        for entry in raw_galleria:
+            if isinstance(entry, dict):
+                src = str(entry.get('file') or entry.get('media') or '').strip()
+                fmt = normalize_fmt(entry.get('formato'), 'auto')
+                cap = str(entry.get('didascalia') or '').strip()
+            else:
+                src = str(entry or '').strip()
+                fmt = 'auto'
+                cap = ''
+            if src:
+                showcase_items.append((src, fmt, cap))
 
-    raw_mob = [m.get('mobile_01'), m.get('mobile_02')]
-    mobile_imgs = [x for x in raw_mob if x] or [x.strip() for x in m.get('schermi_mobile', '').split(',') if x.strip()]
-    mobile_html = f'<div class="showcase-grid-2 showcase-mobile">' + '\n'.join([f'<div class="showcase-col">{render_media(img, "", lazy=True)}</div>' for img in mobile_imgs]) + '</div>' if mobile_imgs else ''
+    if not showcase_items:
+        raw_web = [m.get('web_01'), m.get('web_02')]
+        web_imgs = [x for x in raw_web if x] or [x.strip() for x in m.get('schermi_web', '').split(',') if x.strip()]
+        banner_img = m.get('banner')
+        raw_mob = [m.get('mobile_01'), m.get('mobile_02')]
+        mobile_imgs = [x for x in raw_mob if x] or [x.strip() for x in m.get('schermi_mobile', '').split(',') if x.strip()]
+        raw_merch = [m.get('merch_01'), m.get('merch_02')]
+        merch_imgs = [x for x in raw_merch if x] or [x.strip() for x in m.get('merch', '').split(',') if x.strip()]
+        standard_imgs = [x.strip() for x in m.get('immagini', '').split(',') if x.strip()]
 
-    raw_merch = [m.get('merch_01'), m.get('merch_02')]
-    merch_imgs = [x for x in raw_merch if x] or [x.strip() for x in m.get('merch', '').split(',') if x.strip()]
-    merch_html = f'<div class="showcase-grid-2 showcase-merch">' + '\n'.join([f'<div class="showcase-col">{render_media(img, "", lazy=True)}</div>' for img in merch_imgs]) + '</div>' if merch_imgs else ''
+        for idx, img in enumerate(web_imgs):
+            lbl = f'Web {idx + 1:02d}' if len(web_imgs) > 1 else 'Web Experience'
+            showcase_items.append((img, 'orizzontale', lbl))
+        if banner_img:
+            showcase_items.append((banner_img, 'banner', 'Campaign Banner'))
+        for idx, img in enumerate(mobile_imgs):
+            lbl = f'Mobile {idx + 1:02d}' if len(mobile_imgs) > 1 else 'Mobile'
+            showcase_items.append((img, 'mobile', lbl))
+        for idx, img in enumerate(merch_imgs):
+            lbl = f'Merchandise {idx + 1:02d}' if len(merch_imgs) > 1 else 'Merchandise'
+            showcase_items.append((img, 'verticale', lbl))
+        if not showcase_items:
+            for idx, img in enumerate(standard_imgs):
+                showcase_items.append((img, 'auto', f'View {idx + 1:02d}'))
 
-    # Fallback su immagini standard se non ci sono sezioni modulari
-    standard_imgs = [x.strip() for x in m.get('immagini', '').split(',') if x.strip()]
-    fallback_html = '\n'.join([f'<div class="showcase-item">{render_media(img, "", lazy=True)}</div>' for img in standard_imgs]) if not (web_imgs or banner_img or mobile_imgs or merch_imgs) else ''
+    showcase_slides_list = []
+    for idx, (img, fmt, lbl) in enumerate(showcase_items):
+        alt_txt = f"{t_val} — {lbl}" if lbl else t_val
+        lbl_html = f'<span class="showcase-h-label">{esc(lbl)}</span>' if lbl else ''
+        showcase_slides_list.append(
+            f'<figure class="showcase-h-item">\n'
+            f'  <div class="showcase-h-media fmt-{fmt}">{render_media(img, alt_txt, lazy=False)}</div>\n'
+            f'  <figcaption class="showcase-h-caption">\n'
+            f'    <span class="showcase-h-num">{idx + 1:02d}</span>\n'
+            f'    {lbl_html}\n'
+            f'  </figcaption>\n'
+            f'</figure>'
+        )
+    showcase_slides_html = '\n'.join(showcase_slides_list)
+
+    showcase_html = f"""<section class="progetto-showcase" aria-label="Galleria del progetto">
+  <div class="showcase-h-scroll" data-showcase-horizontal>
+    <div class="showcase-h-sticky">
+      <div class="showcase-h-track">
+        {showcase_slides_html}
+      </div>
+    </div>
+  </div>
+</section>""" if showcase_items else ''
 
     detail_body = f"""<article class="progetto-dettaglio">
 <header class="progetto-testata">
@@ -1193,13 +1329,7 @@ for i, l in enumerate(lavori):
   </div>
 </div>
 
-<div class="progetto-showcase">
-  {web_html}
-  {banner_html}
-  {mobile_html}
-  {merch_html}
-  {fallback_html}
-</div>
+{showcase_html}
 
 {nav_html}
 </article>"""

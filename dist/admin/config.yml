@@ -31,13 +31,33 @@ collections:
       - { name: "cover", label: "01. Copertina Home [1600×900 px — 16:9] (Foto / Video / GIF)", widget: "file", required: false, hint: "Media della card nella Home. Supporta foto, video (.mp4, .webm) o GIF. Formato panoramico 16:9 (es: 1600x900 px)." }
       - { name: "hero", label: "02. Hero Media Testata [1600×900 px — 16:9] (Foto / Video / GIF)", widget: "file", required: false, hint: "Media principale accanto al titolo nella pagina del progetto. Supporta foto, video o GIF (16:9)." }
       - { name: "concept", label: "03. Concept / Griglia [1200×900 px — 4:3] (Foto / Video / GIF)", widget: "file", required: false, hint: "Foto, video o diagramma concettuale a sinistra della descrizione (4:3)." }
-      - { name: "web_01", label: "04. Schermo Web Desktop 1 [1600×1000 px — 16:10] (Foto / Video / GIF)", widget: "file", required: false, hint: "Prima schermata orizzontale a tutta larghezza (16:10). Supporta foto, video o GIF." }
-      - { name: "web_02", label: "05. Schermo Web Desktop 2 [1600×1000 px — 16:10] (Foto / Video / GIF)", widget: "file", required: false, hint: "Seconda schermata orizzontale a tutta larghezza (16:10). Supporta foto, video o GIF." }
-      - { name: "banner", label: "06. Banner Outdoor [1800×750 px — 18:7.5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Banner panoramico orizzontale per billboard o manifesti (18:7.5). Supporta foto, video o GIF." }
-      - { name: "mobile_01", label: "07. Schermo Mobile 1 Sinistra [900×1600 px — 9:16] (Foto / Video / GIF)", widget: "file", required: false, hint: "Media smartphone verticale a sinistra nella coppia (9:16). Supporta foto, video o GIF." }
-      - { name: "mobile_02", label: "08. Schermo Mobile 2 Destra [900×1600 px — 9:16] (Foto / Video / GIF)", widget: "file", required: false, hint: "Media smartphone verticale a destra nella coppia (9:16). Supporta foto, video o GIF." }
-      - { name: "merch_01", label: "09. Merchandising 1 Sinistra [1000×1250 px — 4:5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Media prodotto/packaging a sinistra nella coppia (4:5). Supporta foto, video o GIF." }
-      - { name: "merch_02", label: "10. Merchandising 2 Destra [1000×1250 px — 4:5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Media prodotto/packaging a destra nella coppia (4:5). Supporta foto, video o GIF." }
+      - name: "galleria"
+        label: "04. Galleria Progetto — Foto & Video (Formati Orizzontali, Verticali, Quadrati)"
+        widget: "list"
+        required: false
+        hint: "Aggiungi e riordina liberamente foto, GIF o video (.mp4, .webm): per ogni singola posizione puoi scegliere l'orientamento/formato (Automatico, Orizzontale, Verticale, Mobile, Quadrato) senza vincoli fissi."
+        summary: "{{fields.file}} · {{fields.formato}} — {{fields.didascalia}}"
+        fields:
+          - { name: "file", label: "File Media (Foto / Video .mp4 .webm / GIF)", widget: "file" }
+          - name: "formato"
+            label: "Formato / Orientamento"
+            widget: "select"
+            default: "auto"
+            options:
+              - { label: "Automatico (proporzioni originali del file)", value: "auto" }
+              - { label: "Orizzontale 16:10 (Foto / Desktop)", value: "orizzontale" }
+              - { label: "Panoramico 16:9 (Video / Wide)", value: "panoramico" }
+              - { label: "Verticale 4:5 (Portrait / Merch)", value: "verticale" }
+              - { label: "Mobile 9:16 (Smartphone / Reel)", value: "mobile" }
+              - { label: "Quadrato 1:1", value: "quadrato" }
+          - { name: "didascalia", label: "Didascalia / Etichetta (opzionale)", widget: "string", required: false }
+      - { name: "web_01", label: "Slot Legacy · Web Desktop 1 [16:10] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato orizzontale 16:10." }
+      - { name: "web_02", label: "Slot Legacy · Web Desktop 2 [16:10] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato orizzontale 16:10." }
+      - { name: "banner", label: "Slot Legacy · Banner Outdoor [18:7.5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Banner orizzontale panoramico." }
+      - { name: "mobile_01", label: "Slot Legacy · Mobile 1 [9:16] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato verticale 9:16." }
+      - { name: "mobile_02", label: "Slot Legacy · Mobile 2 [9:16] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato verticale 9:16." }
+      - { name: "merch_01", label: "Slot Legacy · Merchandising 1 [4:5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato verticale 4:5." }
+      - { name: "merch_02", label: "Slot Legacy · Merchandising 2 [4:5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato verticale 4:5." }
       - { name: "body", label: "Descrizione / Testo narrativo del progetto", widget: "markdown" }
 
   - name: "about"
