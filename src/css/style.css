@@ -196,7 +196,6 @@ main.contenitore {
   mask-position: center center;
   -webkit-mask-size: 92% auto;
   mask-size: 92% auto;
-  will-change: mask-size, -webkit-mask-size;
 }
 
 .text-clip-video {
@@ -205,6 +204,8 @@ main.contenitore {
   object-fit: cover;
   pointer-events: none;
   display: block;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 /* ── Layout pagina Works (Home) ────────────────────────── */

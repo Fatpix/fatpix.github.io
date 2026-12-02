@@ -368,7 +368,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="apple-touch-icon" href="__P__apple-touch-icon.png">
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.1">
+<link rel="stylesheet" href="__P__css/style.css?v=5.2">
 </head>
 <body__BODY_CLASS__>
 __PAGE_LOADER_HTML__
@@ -466,10 +466,15 @@ __BODY__
 
       var targetScale = 25;
       var easing = 0.22;
-      var eased = 0;
+      var eased = rawProgress();
       var isMasked = true;
       var exitThreshold = 0.46;
       var lastHdrChannel = null;
+      var lastMaskImg = null;
+      var lastMaskSize = null;
+      var lastHudHidden = null;
+      var rafId = null;
+      var hHud = root.querySelector('.pixel-player-hud');
 
       function rawProgress() {
         var rect = root.getBoundingClientRect();
@@ -479,15 +484,21 @@ __BODY__
         return Math.min(1, Math.max(0, -rect.top / distance));
       }
 
-      function loop() {
+      function renderHero(force) {
         var p = rawProgress();
-        eased += (p - eased) * easing;
+        var diff = p - eased;
+        if (force || Math.abs(diff) < 0.0005) {
+          eased = p;
+        } else {
+          eased += diff * easing;
+        }
         var curAlpha = 1;
 
         if (eased >= exitThreshold) {
-          if (isMasked) {
+          if (isMasked || lastMaskImg !== 'none') {
             mask.style.webkitMaskImage = 'none';
             mask.style.maskImage = 'none';
+            lastMaskImg = 'none';
             isMasked = false;
           }
           curAlpha = 1;
@@ -514,10 +525,16 @@ __BODY__
             combinedMask = maskData + ', ' + flatAlphaLayer;
           }
 
-          mask.style.webkitMaskImage = combinedMask;
-          mask.style.maskImage = combinedMask;
-          mask.style.webkitMaskSize = sStr;
-          mask.style.maskSize = sStr;
+          if (combinedMask !== lastMaskImg) {
+            mask.style.webkitMaskImage = combinedMask;
+            mask.style.maskImage = combinedMask;
+            lastMaskImg = combinedMask;
+          }
+          if (sStr !== lastMaskSize) {
+            mask.style.webkitMaskSize = sStr;
+            mask.style.maskSize = sStr;
+            lastMaskSize = sStr;
+          }
           isMasked = true;
         }
 
@@ -544,19 +561,35 @@ __BODY__
           lastHdrChannel = c;
         }
 
-        var hHud = root.querySelector('.pixel-player-hud');
+        if (!hHud) hHud = root.querySelector('.pixel-player-hud');
         if (hHud) {
-          if (rRect.bottom <= 40) {
-            hHud.style.display = 'none';
-          } else {
-            hHud.style.display = 'flex';
+          var hideHud = (rRect.bottom <= 40);
+          if (hideHud !== lastHudHidden) {
+            hHud.style.display = hideHud ? 'none' : 'flex';
+            lastHudHidden = hideHud;
           }
         }
 
-        requestAnimationFrame(loop);
+        return Math.abs(p - eased) >= 0.0005;
       }
 
-      loop();
+      function tick() {
+        rafId = null;
+        if (renderHero(false)) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function wake() {
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      renderHero(true);
+      window.addEventListener('scroll', wake, { passive: true });
+      window.addEventListener('resize', function() {
+        lastMaskSize = null;
+        renderHero(true);
+      }, { passive: true });
     })();
 
     
