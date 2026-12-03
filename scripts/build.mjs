@@ -391,7 +391,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.12">
+<link rel="stylesheet" href="${p}css/style.css?v=5.13">
 </head>
 <body${bodyCls}>
 ${pageLoaderHtml}
@@ -930,7 +930,10 @@ ${body}
         var heroEl = document.querySelector('.progetto-hero-media');
         var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
         var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
-        var baseH = Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540));
+        var rawBaseH = Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540));
+        // Evita che su tablet verticali (es. 768x1024) una card 16:10 superi la larghezza utile di stickyW
+        var maxFitH = Math.max(240, (stickyW * 0.92) / 1.6);
+        var baseH = Math.min(rawBaseH, maxFitH);
         var targetH = Math.round(baseH * zoomScale);
         showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
 
@@ -939,8 +942,8 @@ ${body}
         var stickyH = sticky.offsetHeight || 400;
         stickyTop = Math.max(76, Math.round((window.innerHeight - stickyH) / 2));
         sticky.style.top = stickyTop + 'px';
-        posStart = Math.max(0, (stickyW - firstItem.offsetWidth) / 2);
-        posEnd = (stickyW - lastItem.offsetWidth) / 2 - lastItem.offsetLeft;
+        posStart = 0;
+        posEnd = Math.min(0, stickyW - lastItem.offsetWidth - lastItem.offsetLeft);
         var totalDistance = Math.abs(posEnd - posStart);
         var travelRunway = Math.max(totalDistance * 0.9, 240);
         container.style.height = Math.round(stickyH + travelRunway) + 'px';

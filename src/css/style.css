@@ -1367,7 +1367,7 @@ body.pagina-progetto.figma-dark .progetto-meta .progetto-meta-year dd {
   position: relative;
   top: 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .showcase-h-track {
