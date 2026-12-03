@@ -6,6 +6,8 @@ team: Designer 01, Designer 02
 cliente: Client 01
 ordine: 1
 bozza: false
+mostra_telefono_3d: true
+schermo_telefono_3d: mobile-01.svg
 link: ''
 cover: _DSC0221.jpg
 hero: hero.svg

@@ -371,9 +371,10 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
     `<a href="mailto:${esc(site.email)}">${esc(site.etichetta_email || 'Contattami')}</a>`
   ].join('<span class="linea linea-corta" aria-hidden="true"></span>');
   const extraBody = current === 'progetto' ? `<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>` : '';
-  const isDarkInit = current === 'chi-sono' || current === 'home';
-  const initBg = isDarkInit ? '#000000' : (current === 'progetto' ? '#fafafa' : '#f5f5f5');
-  const bodyCls = current ? (current === 'home' ? ' class="pagina-home hero-under-header"' : ` class="pagina-${current}"`) : '';
+  const isDarkInit = current === 'chi-sono' || current === 'home' || current === 'progetto';
+  const initBg = isDarkInit ? (current === 'progetto' ? '#0d0d0d' : '#000000') : '#f5f5f5';
+  const bodyCls = current ? (current === 'home' ? ' class="pagina-home hero-under-header"' : (current === 'progetto' ? ' class="pagina-progetto figma-dark"' : ` class="pagina-${current}"`)) : '';
+  const projectThemeSync = current === 'progetto' ? `\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v2')==='light'){document.body.classList.remove('figma-dark');document.documentElement.style.backgroundColor='#fafafa';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#fafafa');}}catch(e){}})();</script>` : '';
   return `<!doctype html>
 <html lang="${site.lingua || 'it'}" style="background-color:${initBg};">
 <head>
@@ -391,9 +392,9 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.13">
+<link rel="stylesheet" href="${p}css/style.css?v=5.15">
 </head>
-<body${bodyCls}>
+<body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
 <script>
 (function() {
@@ -1035,19 +1036,9 @@ ${body}
           });
         });
 
-        var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
-        if (gridBtn) {
-          gridBtn.addEventListener('click', function() {
-            var hidden = document.body.classList.toggle('figma-no-grid');
-            gridBtn.classList.toggle('attivo', !hidden);
-          });
-        }
-
         window.addEventListener('keydown', function(e) {
           if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
-          var k = (e.key || '').toLowerCase();
-          if (k === 'g' && gridBtn) gridBtn.click();
-          else if (e.key === '[') jumpToFrame(-1);
+          if (e.key === '[') jumpToFrame(-1);
           else if (e.key === ']') jumpToFrame(1);
         });
       }
@@ -1059,6 +1050,17 @@ ${body}
   }
 
   if (figmaDock) {
+    var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
+    if (gridBtn) {
+      gridBtn.addEventListener('click', function() {
+        var hidden = document.body.classList.toggle('figma-no-grid');
+        gridBtn.classList.toggle('attivo', !hidden);
+      });
+      window.addEventListener('keydown', function(e) {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+        if ((e.key || '').toLowerCase() === 'g') gridBtn.click();
+      });
+    }
     var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
     var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
     function applyWorkspaceTheme(mode, persist) {
@@ -1073,12 +1075,12 @@ ${body}
       }
       if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem('fatpix_project_theme_v2', isDark ? 'dark' : 'light'); } catch (e) {}
       }
     }
-    var savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('fatpix_project_theme') || 'light'; } catch (e) {}
-    applyWorkspaceTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
+    var savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('fatpix_project_theme_v2') || 'dark'; } catch (e) {}
+    applyWorkspaceTheme(savedTheme === 'light' ? 'light' : 'dark', false);
     if (themeBtn) {
       themeBtn.addEventListener('click', function() {
         var nextDark = !document.body.classList.contains('figma-dark');
@@ -1501,6 +1503,21 @@ lavori.forEach((l, i) => {
     </figure>`;
   }).join('\n');
 
+  const rawShow3d = String(m.mostra_telefono_3d ?? '').trim().toLowerCase();
+  const isPhone3d = rawShow3d
+    ? (rawShow3d === 'true' || rawShow3d === 'yes' || rawShow3d === '1')
+    : (String(m.demo_3d || '').trim().toLowerCase() === 'phone');
+  const screenSrc = String(m.schermo_telefono_3d || '').trim();
+  const screenAttr = screenSrc ? ` data-phone-screen="${esc(screenSrc)}"` : '';
+  const phone3dHtml = isPhone3d ? `<section class="phone-3d-frame figma-frame" data-frame-name="3D Hardware Showcase" aria-label="Modello 3D interattivo">
+  <div class="figma-frame-head"><span class="figma-frame-name"># 3d-hardware-showcase · Scroll o trascina</span><span class="figma-frame-dims" data-frame-dims>3D</span></div>
+  <div class="figma-frame-body phone-3d-stage-box">
+    <div class="phone-3d-mount" data-phone-3d${screenAttr}></div>
+    ${frameHandles}
+  </div>
+</section>` : '';
+  const phone3dScripts = isPhone3d ? `\n<script src="../../three.min.js"></script>\n<script src="../../phone-showcase-3d.js?v=1.4"></script>` : '';
+
   const totalCountPad = String(showcaseItems.length).padStart(2, '0');
   const showcaseHtml = showcaseItems.length ? `<section class="progetto-showcase" aria-label="Galleria del progetto">
   <div class="figma-section-bar">
@@ -1516,17 +1533,17 @@ lavori.forEach((l, i) => {
   </div>
 </section>` : '';
 
-  const dockHtml = showcaseItems.length ? `<div class="figma-dock" id="figmaDock" role="toolbar" aria-label="Workspace controls">
+  const dockHtml = (showcaseItems.length || isPhone3d) ? `<div class="figma-dock" id="figmaDock" role="toolbar" aria-label="Workspace controls">
   <div class="figma-dock-main">
     <div class="figma-dock-group">
       <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
     </div>
-    <span class="figma-dock-sep" aria-hidden="true"></span>
+    ${showcaseItems.length ? `<span class="figma-dock-sep" aria-hidden="true"></span>
     <div class="figma-dock-group">
       <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
       <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
       <button type="button" data-zoom="+" aria-label="Zoom in">+</button>
-    </div>
+    </div>` : ''}
     ${showcaseItems.length > 1 ? `<div class="figma-dock-stepper" id="figmaDockStepper" aria-hidden="true">
       <span class="figma-dock-sep" aria-hidden="true"></span>
       <div class="figma-dock-group">
@@ -1537,9 +1554,9 @@ lavori.forEach((l, i) => {
     </div>` : ''}
   </div>
   <div class="figma-dock-theme">
-    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="false" aria-label="Toggle light and dark theme" title="Light mode (click for Dark)">
+    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="true" aria-label="Toggle light and dark theme" title="Dark mode (click for Light)">
       <span class="figma-theme-led" aria-hidden="true"></span>
-      <span class="figma-theme-text" id="figmaThemeLabel">Light</span>
+      <span class="figma-theme-text" id="figmaThemeLabel">Dark</span>
       <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
     </button>
   </div>
@@ -1584,11 +1601,13 @@ lavori.forEach((l, i) => {
   </div>
 </div>
 
+${phone3dHtml}
+
 ${showcaseHtml}
 
 ${nav}
 ${dockHtml}
-</article>`;
+</article>${phone3dScripts}`;
 
   write(`lavori/${l.slug}`, page({
     depth: 2, current: 'progetto', title: m.titolo, desc: l.body.split('\n')[0], back: true,

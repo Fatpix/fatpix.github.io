@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="it" style="background-color:#fafafa;">
+<html lang="it" style="background-color:#0d0d0d;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fafafa">
+<meta name="theme-color" content="#0d0d0d">
 <title>Progetto 5 | Filippo Arpe</title>
 <meta name="description" content="Descrizione del progetto: contesto, concept e soluzioni visive adottate per Progetto 5. Il sistema visivo è stato sviluppato per garantire coerenza, impatto comunicativo e riconoscibilità attraverso tutti i touchpoint digitali e fisici.">
 <meta property="og:title" content="Progetto 5 | Filippo Arpe">
@@ -15,9 +15,10 @@
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="preload" href="../../fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../css/tokens.css?v=3.0">
-<link rel="stylesheet" href="../../css/style.css?v=5.13">
+<link rel="stylesheet" href="../../css/style.css?v=5.15">
 </head>
-<body class="pagina-progetto">
+<body class="pagina-progetto figma-dark">
+<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v2')==='light'){document.body.classList.remove('figma-dark');document.documentElement.style.backgroundColor='#fafafa';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#fafafa');}}catch(e){}})();</script>
 <div id="pageLoader" class="page-loader" aria-hidden="true">
   <div class="flip-tile-wave">
     <div class="flip-tile-grid">
@@ -145,6 +146,8 @@
   </div>
 </div>
 
+
+
 <section class="progetto-showcase" aria-label="Galleria del progetto">
   <div class="figma-section-bar">
     <span>Canvas / Frames (07)</span>
@@ -246,9 +249,9 @@
     </div>
   </div>
   <div class="figma-dock-theme">
-    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="false" aria-label="Toggle light and dark theme" title="Light mode (click for Dark)">
+    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="true" aria-label="Toggle light and dark theme" title="Dark mode (click for Light)">
       <span class="figma-theme-led" aria-hidden="true"></span>
-      <span class="figma-theme-text" id="figmaThemeLabel">Light</span>
+      <span class="figma-theme-text" id="figmaThemeLabel">Dark</span>
       <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
     </button>
   </div>
@@ -834,19 +837,9 @@
           });
         });
 
-        var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
-        if (gridBtn) {
-          gridBtn.addEventListener('click', function() {
-            var hidden = document.body.classList.toggle('figma-no-grid');
-            gridBtn.classList.toggle('attivo', !hidden);
-          });
-        }
-
         window.addEventListener('keydown', function(e) {
           if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
-          var k = (e.key || '').toLowerCase();
-          if (k === 'g' && gridBtn) gridBtn.click();
-          else if (e.key === '[') jumpToFrame(-1);
+          if (e.key === '[') jumpToFrame(-1);
           else if (e.key === ']') jumpToFrame(1);
         });
       }
@@ -858,6 +851,17 @@
   }
 
   if (figmaDock) {
+    var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
+    if (gridBtn) {
+      gridBtn.addEventListener('click', function() {
+        var hidden = document.body.classList.toggle('figma-no-grid');
+        gridBtn.classList.toggle('attivo', !hidden);
+      });
+      window.addEventListener('keydown', function(e) {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+        if ((e.key || '').toLowerCase() === 'g') gridBtn.click();
+      });
+    }
     var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
     var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
     function applyWorkspaceTheme(mode, persist) {
@@ -872,12 +876,12 @@
       }
       if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem('fatpix_project_theme_v2', isDark ? 'dark' : 'light'); } catch (e) {}
       }
     }
-    var savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('fatpix_project_theme') || 'light'; } catch (e) {}
-    applyWorkspaceTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
+    var savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('fatpix_project_theme_v2') || 'dark'; } catch (e) {}
+    applyWorkspaceTheme(savedTheme === 'light' ? 'light' : 'dark', false);
     if (themeBtn) {
       themeBtn.addEventListener('click', function() {
         var nextDark = !document.body.classList.contains('figma-dark');

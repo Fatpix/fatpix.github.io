@@ -51,6 +51,8 @@ collections:
               - { label: "Mobile 9:16 (Smartphone / Reel)", value: "mobile" }
               - { label: "Quadrato 1:1", value: "quadrato" }
           - { name: "didascalia", label: "Didascalia / Etichetta (opzionale)", widget: "string", required: false }
+      - { name: "mostra_telefono_3d", label: "05. Modello Telefono 3D — Attiva sezione interattiva", widget: "boolean", default: false, required: false, hint: "Attiva o disattiva il visualizzatore 3D interattivo dello smartphone su questo progetto." }
+      - { name: "schermo_telefono_3d", label: "05b. Immagine Schermo Telefono 3D (cons. 600×1300 px)", widget: "file", required: false, hint: "Carica l'immagine (o video .mp4/.webm) da mostrare sullo schermo dello smartphone 3D. Se vuoto usa la schermata predefinita." }
       - { name: "web_01", label: "Slot Legacy · Web Desktop 1 [16:10] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato orizzontale 16:10." }
       - { name: "web_02", label: "Slot Legacy · Web Desktop 2 [16:10] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Formato orizzontale 16:10." }
       - { name: "banner", label: "Slot Legacy · Banner Outdoor [18:7.5] (Foto / Video / GIF)", widget: "file", required: false, hint: "Opzionale (usato se la Galleria Progetto sopra è vuota). Banner orizzontale panoramico." }

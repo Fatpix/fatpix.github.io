@@ -350,7 +350,8 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 
     extra_body = '<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>' if current == 'progetto' else ''
 
-    theme_color = '#000000' if current in ('chi-sono', 'home') else ('#fafafa' if current == 'progetto' else '#f5f5f5')
+    theme_color = '#000000' if current in ('chi-sono', 'home') else ('#0d0d0d' if current == 'progetto' else '#f5f5f5')
+    project_theme_sync = """\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v2')==='light'){document.body.classList.remove('figma-dark');document.documentElement.style.backgroundColor='#fafafa';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#fafafa');}}catch(e){}})();</script>""" if current == 'progetto' else ''
     template = """<!doctype html>
 <html lang="__LANG__" style="background-color:__THEME_COLOR__;">
 <head>
@@ -368,9 +369,9 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="apple-touch-icon" href="__P__apple-touch-icon.png">
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.13">
+<link rel="stylesheet" href="__P__css/style.css?v=5.15">
 </head>
-<body__BODY_CLASS__>
+<body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
 <script>
 (function() {
@@ -1007,19 +1008,9 @@ __BODY__
           });
         });
 
-        var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
-        if (gridBtn) {
-          gridBtn.addEventListener('click', function() {
-            var hidden = document.body.classList.toggle('figma-no-grid');
-            gridBtn.classList.toggle('attivo', !hidden);
-          });
-        }
-
         window.addEventListener('keydown', function(e) {
           if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
-          var k = (e.key || '').toLowerCase();
-          if (k === 'g' && gridBtn) gridBtn.click();
-          else if (e.key === '[') jumpToFrame(-1);
+          if (e.key === '[') jumpToFrame(-1);
           else if (e.key === ']') jumpToFrame(1);
         });
       }
@@ -1031,6 +1022,17 @@ __BODY__
   }
 
   if (figmaDock) {
+    var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
+    if (gridBtn) {
+      gridBtn.addEventListener('click', function() {
+        var hidden = document.body.classList.toggle('figma-no-grid');
+        gridBtn.classList.toggle('attivo', !hidden);
+      });
+      window.addEventListener('keydown', function(e) {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+        if ((e.key || '').toLowerCase() === 'g') gridBtn.click();
+      });
+    }
     var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
     var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
     function applyWorkspaceTheme(mode, persist) {
@@ -1045,12 +1047,12 @@ __BODY__
       }
       if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem('fatpix_project_theme_v2', isDark ? 'dark' : 'light'); } catch (e) {}
       }
     }
-    var savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('fatpix_project_theme') || 'light'; } catch (e) {}
-    applyWorkspaceTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
+    var savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('fatpix_project_theme_v2') || 'dark'; } catch (e) {}
+    applyWorkspaceTheme(savedTheme === 'light' ? 'light' : 'dark', false);
     if (themeBtn) {
       themeBtn.addEventListener('click', function() {
         var nextDark = !document.body.classList.contains('figma-dark');
@@ -1287,7 +1289,8 @@ __BODY__
         .replace('__TITLE__', esc(full))
         .replace('__DESC__', esc(desc or site.get('descrizione', '')))
         .replace('__P__', p)
-        .replace('__BODY_CLASS__', ' class="pagina-home hero-under-header"' if current == 'home' else (f' class="pagina-{current}"' if current else ''))
+        .replace('__BODY_CLASS__', ' class="pagina-home hero-under-header"' if current == 'home' else (' class="pagina-progetto figma-dark"' if current == 'progetto' else (f' class="pagina-{current}"' if current else '')))
+        .replace('__PROJECT_THEME_SYNC__', project_theme_sync)
         .replace('__PAGE_LOADER_HTML__', page_loader_html)
         .replace('__EXTRA_BODY__', extra_body)
         .replace('__NOME__', esc(site['nome']))
@@ -1539,6 +1542,19 @@ for i, l in enumerate(lavori):
         )
     showcase_slides_html = '\n'.join(showcase_slides_list)
 
+    raw_show_3d = str(m.get('mostra_telefono_3d', '')).strip().lower()
+    is_phone_3d = (raw_show_3d in ('true', 'yes', '1')) if raw_show_3d else (str(m.get('demo_3d', '')).strip().lower() == 'phone')
+    screen_src = str(m.get('schermo_telefono_3d', '')).strip()
+    screen_attr = f' data-phone-screen="{esc(screen_src)}"' if screen_src else ''
+    phone_3d_html = f"""<section class="phone-3d-frame figma-frame" data-frame-name="3D Hardware Showcase" aria-label="Modello 3D interattivo">
+  <div class="figma-frame-head"><span class="figma-frame-name"># 3d-hardware-showcase · Scroll o trascina</span><span class="figma-frame-dims" data-frame-dims>3D</span></div>
+  <div class="figma-frame-body phone-3d-stage-box">
+    <div class="phone-3d-mount" data-phone-3d{screen_attr}></div>
+    {frame_handles}
+  </div>
+</section>""" if is_phone_3d else ''
+    phone_3d_scripts = '\n<script src="../../three.min.js"></script>\n<script src="../../phone-showcase-3d.js?v=1.4"></script>' if is_phone_3d else ''
+
     total_pad = f"{len(showcase_items):02d}"
     showcase_html = f"""<section class="progetto-showcase" aria-label="Galleria del progetto">
   <div class="figma-section-bar">
@@ -1554,6 +1570,12 @@ for i, l in enumerate(lavori):
   </div>
 </section>""" if showcase_items else ''
 
+    zoom_dock_html = """<span class="figma-dock-sep" aria-hidden="true"></span>
+    <div class="figma-dock-group">
+      <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
+      <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
+      <button type="button" data-zoom="+" aria-label="Zoom in">+</button>
+    </div>""" if showcase_items else ''
     stepper_html = f"""<div class="figma-dock-stepper" id="figmaDockStepper" aria-hidden="true">
       <span class="figma-dock-sep" aria-hidden="true"></span>
       <div class="figma-dock-group">
@@ -1567,22 +1589,17 @@ for i, l in enumerate(lavori):
     <div class="figma-dock-group">
       <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
     </div>
-    <span class="figma-dock-sep" aria-hidden="true"></span>
-    <div class="figma-dock-group">
-      <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
-      <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
-      <button type="button" data-zoom="+" aria-label="Zoom in">+</button>
-    </div>
+    {zoom_dock_html}
     {stepper_html}
   </div>
   <div class="figma-dock-theme">
-    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="false" aria-label="Toggle light and dark theme" title="Light mode (click for Dark)">
+    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="true" aria-label="Toggle light and dark theme" title="Dark mode (click for Light)">
       <span class="figma-theme-led" aria-hidden="true"></span>
-      <span class="figma-theme-text" id="figmaThemeLabel">Light</span>
+      <span class="figma-theme-text" id="figmaThemeLabel">Dark</span>
       <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
     </button>
   </div>
-</div>""" if showcase_items else ''
+</div>""" if (showcase_items or is_phone_3d) else ''
 
     detail_body = f"""<article class="progetto-dettaglio figma-workspace">
 <div class="figma-topbar" aria-label="Workspace status">
@@ -1623,11 +1640,13 @@ for i, l in enumerate(lavori):
   </div>
 </div>
 
+{phone_3d_html}
+
 {showcase_html}
 
 {nav_html}
 {dock_html}
-</article>"""
+</article>{phone_3d_scripts}"""
     write(f"lavori/{l['slug']}", page(depth=2, current='progetto', title=m.get('titolo', ''), desc=l['body'].split('\n')[0], back=True, body=detail_body))
 
 # Chi sono

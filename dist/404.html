@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tokens.css?v=3.0">
-<link rel="stylesheet" href="/css/style.css?v=5.13">
+<link rel="stylesheet" href="/css/style.css?v=5.15">
 </head>
 <body>
 <div id="pageLoader" class="page-loader" aria-hidden="true">
@@ -676,19 +676,9 @@
           });
         });
 
-        var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
-        if (gridBtn) {
-          gridBtn.addEventListener('click', function() {
-            var hidden = document.body.classList.toggle('figma-no-grid');
-            gridBtn.classList.toggle('attivo', !hidden);
-          });
-        }
-
         window.addEventListener('keydown', function(e) {
           if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
-          var k = (e.key || '').toLowerCase();
-          if (k === 'g' && gridBtn) gridBtn.click();
-          else if (e.key === '[') jumpToFrame(-1);
+          if (e.key === '[') jumpToFrame(-1);
           else if (e.key === ']') jumpToFrame(1);
         });
       }
@@ -700,6 +690,17 @@
   }
 
   if (figmaDock) {
+    var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
+    if (gridBtn) {
+      gridBtn.addEventListener('click', function() {
+        var hidden = document.body.classList.toggle('figma-no-grid');
+        gridBtn.classList.toggle('attivo', !hidden);
+      });
+      window.addEventListener('keydown', function(e) {
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+        if ((e.key || '').toLowerCase() === 'g') gridBtn.click();
+      });
+    }
     var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
     var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
     function applyWorkspaceTheme(mode, persist) {
@@ -714,12 +715,12 @@
       }
       if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem('fatpix_project_theme_v2', isDark ? 'dark' : 'light'); } catch (e) {}
       }
     }
-    var savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('fatpix_project_theme') || 'light'; } catch (e) {}
-    applyWorkspaceTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
+    var savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('fatpix_project_theme_v2') || 'dark'; } catch (e) {}
+    applyWorkspaceTheme(savedTheme === 'light' ? 'light' : 'dark', false);
     if (themeBtn) {
       themeBtn.addEventListener('click', function() {
         var nextDark = !document.body.classList.contains('figma-dark');
