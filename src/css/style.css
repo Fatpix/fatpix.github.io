@@ -18,7 +18,9 @@ html:has(body.pagina-chi-sono),
 body.pagina-chi-sono {
   background-color: #000000 !important;
 }
-html:has(body.pagina-home.hero-under-header) {
+html:has(body.pagina-home.hero-under-header),
+body.pagina-home.hero-under-header,
+body.pagina-home.hero-under-header .corpo-pagina {
   background-color: #000000;
 }
 body {
@@ -174,6 +176,7 @@ main.contenitore {
   position: relative;
   width: 100%;
   height: 200vh;
+  height: 200lvh;
   background: #000000;
   z-index: 5;
 }
@@ -183,22 +186,19 @@ main.contenitore {
   top: 0;
   width: 100%;
   height: 100vh;
-  height: 100dvh;
+  height: 100lvh;
+  min-height: calc(100vh + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   background: #000000;
-
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center center;
-  mask-position: center center;
-  -webkit-mask-size: 92% auto;
-  mask-size: 92% auto;
+  isolation: isolate;
 }
 
 .text-clip-video {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -206,6 +206,28 @@ main.contenitore {
   display: block;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+}
+
+.text-clip-stencil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: var(--stencil-w, 92%);
+  aspect-ratio: 1400 / 260;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.text-clip-stencil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 /* ── Layout pagina Works (Home) ────────────────────────── */

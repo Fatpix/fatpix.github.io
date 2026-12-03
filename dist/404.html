@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tokens.css?v=3.0">
-<link rel="stylesheet" href="/css/style.css?v=5.16">
+<link rel="stylesheet" href="/css/style.css?v=5.17">
 </head>
 <body>
 <div id="pageLoader" class="page-loader" aria-hidden="true">
@@ -109,49 +109,53 @@
 <script>
 (function() {
   if (document.body.classList.contains('pagina-home')) {
-    // ── Scroll-driven Text-Clip Mask Reveal ──
+    // ── Scroll-driven Text-Clip GPU Stencil Reveal ──
     (function() {
       var root = document.getElementById('textClipReveal');
       var mask = document.getElementById('textClipSticky');
-      if (!root || !mask) return;
+      var stencil = document.getElementById('textClipStencil');
+      var corpoEl = document.querySelector('.corpo-pagina');
+      if (!root || !mask || !stencil) return;
 
-      var text = root.getAttribute('data-text') || 'PORTFOLIO';
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="260" viewBox="0 0 1400 260">' +
-        '<text x="50%" y="54%" dominant-baseline="central" text-anchor="middle" ' +
-        'font-family="Anton, Impact, sans-serif" font-weight="900" font-size="220" letter-spacing="1">' +
-        text + '</text></svg>';
-
-      var maskData = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
-      mask.style.webkitMaskImage = maskData;
-      mask.style.maskImage = maskData;
+      var text = (root.getAttribute('data-text') || 'PORTFOLIO')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      stencil.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 260" overflow="visible" aria-hidden="true">' +
+          '<rect x="-8000" y="-8000" width="17400" height="16260" fill="#000000" />' +
+          '<text x="50%" y="54%" dominant-baseline="central" text-anchor="middle" ' +
+          'font-family="Anton, Impact, sans-serif" font-weight="900" font-size="220" letter-spacing="1" fill="#ffffff">' +
+          text + '</text>' +
+        '</svg>';
 
       function getInitialSize() {
         var w = window.innerWidth || document.documentElement.clientWidth || 1000;
-        if (w <= 640) {
-          return 0.96;
-        }
+        if (w <= 640) return 0.96;
         return Math.min(0.92, 1400 / w);
       }
 
+      var base = getInitialSize();
+      mask.style.setProperty('--stencil-w', (base * 100).toFixed(3) + '%');
+
       var targetScale = 25;
       var easing = 0.22;
-      var eased = rawProgress();
-      var isMasked = true;
       var exitThreshold = 0.46;
+      var lastW = window.innerWidth || 0;
+      var heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
       var lastHdrChannel = null;
-      var lastMaskImg = null;
-      var lastMaskSize = null;
+      var lastTransform = null;
+      var lastOpacity = null;
+      var lastHidden = null;
       var lastHudHidden = null;
       var rafId = null;
       var hHud = root.querySelector('.pixel-player-hud');
 
       function rawProgress() {
         var rect = root.getBoundingClientRect();
-        var vh = window.innerHeight || document.documentElement.clientHeight;
-        var distance = rect.height - vh;
-        if (distance <= 0) return 0;
-        return Math.min(1, Math.max(0, -rect.top / distance));
+        if (heroDistance <= 0) return 0;
+        return Math.min(1, Math.max(0, -rect.top / heroDistance));
       }
+
+      var eased = rawProgress();
 
       function renderHero(force) {
         var p = rawProgress();
@@ -164,19 +168,18 @@
         var curAlpha = 1;
 
         if (eased >= exitThreshold) {
-          if (isMasked || lastMaskImg !== 'none') {
-            mask.style.webkitMaskImage = 'none';
-            mask.style.maskImage = 'none';
-            lastMaskImg = 'none';
-            isMasked = false;
+          if (lastHidden !== true) {
+            stencil.style.visibility = 'hidden';
+            stencil.style.opacity = '0';
+            lastHidden = true;
+            lastOpacity = '0';
           }
           curAlpha = 1;
         } else {
-          var base = getInitialSize();
           var t = Math.min(1, Math.max(0, eased / exitThreshold));
           var scaleCurve = Math.pow(t, 2.8);
-          var size = (base + targetScale * scaleCurve) * 100;
-          var sStr = size.toFixed(2) + '% auto, 100% 100%';
+          var scaleFactor = 1 + (targetScale / base) * scaleCurve;
+          var tStr = 'translate3d(-50%, -50%, 0) scale3d(' + scaleFactor.toFixed(4) + ', ' + scaleFactor.toFixed(4) + ', 1)';
 
           var alpha = 0;
           if (t > 0.25) {
@@ -184,27 +187,20 @@
             alpha = Math.pow(aT, 2.0);
           }
           curAlpha = alpha;
+          var opStr = (1 - alpha).toFixed(4);
 
-          var combinedMask;
-          if (alpha <= 0.001) {
-            combinedMask = maskData;
-            sStr = size.toFixed(2) + '% auto';
-          } else {
-            var flatAlphaLayer = 'linear-gradient(rgba(0,0,0,' + alpha.toFixed(3) + '), rgba(0,0,0,' + alpha.toFixed(3) + '))';
-            combinedMask = maskData + ', ' + flatAlphaLayer;
+          if (lastHidden !== false) {
+            stencil.style.visibility = 'visible';
+            lastHidden = false;
           }
-
-          if (combinedMask !== lastMaskImg) {
-            mask.style.webkitMaskImage = combinedMask;
-            mask.style.maskImage = combinedMask;
-            lastMaskImg = combinedMask;
+          if (tStr !== lastTransform) {
+            stencil.style.transform = tStr;
+            lastTransform = tStr;
           }
-          if (sStr !== lastMaskSize) {
-            mask.style.webkitMaskSize = sStr;
-            mask.style.maskSize = sStr;
-            lastMaskSize = sStr;
+          if (opStr !== lastOpacity) {
+            stencil.style.opacity = opStr;
+            lastOpacity = opStr;
           }
-          isMasked = true;
         }
 
         var rRect = root.getBoundingClientRect();
@@ -216,6 +212,8 @@
           var isDarkDom = (c < 128);
           document.body.style.setProperty('--hdr-rgb', rgbTriplet);
           document.documentElement.style.backgroundColor = rgbStr;
+          document.body.style.backgroundColor = rgbStr;
+          if (corpoEl) corpoEl.style.backgroundColor = rgbStr;
           mask.style.backgroundColor = rgbStr;
           root.style.backgroundColor = rgbStr;
           document.body.classList.toggle('hero-under-header', isDarkDom);
@@ -256,7 +254,14 @@
       renderHero(true);
       window.addEventListener('scroll', wake, { passive: true });
       window.addEventListener('resize', function() {
-        lastMaskSize = null;
+        var curW = window.innerWidth || 0;
+        // Ignora resize solo verticali su mobile (barra Safari/Chrome) per evitare scatti del video
+        if (curW === lastW) return;
+        lastW = curW;
+        base = getInitialSize();
+        mask.style.setProperty('--stencil-w', (base * 100).toFixed(3) + '%');
+        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
+        lastTransform = null;
         renderHero(true);
       }, { passive: true });
     })();
