@@ -5,7 +5,6 @@
   var THREE = window.THREE;
   var PHONE = { w: 0.715, h: 1.496, d: 0.0825, r: 0.118 };
   var FINISHES = ['#6d727b', '#4d525a', '#2c3e57', '#1e2024', '#6d727b'];
-  var FINISH_NAMES = ['Silver', 'Titanium', 'Deep Blue', 'Graphite', 'Silver'];
   var FINISH_COLORS = FINISHES.map(function (hex) { return new THREE.Color(hex); });
   var TURNS = FINISHES.length - 1;
   var HOLD = 0.16;
@@ -463,10 +462,6 @@
       '<div class="phone-3d-scroller" data-phone-scroller>' +
         '<div class="phone-3d-runway" style="height:' + ((TURNS + 1) * 100) + 'cqh;">' +
           '<div class="phone-3d-sticky" data-phone-stage style="--p:0;">' +
-            '<div class="phone-3d-finish" data-phone-finish>' +
-              '<span class="phone-3d-swatch" data-phone-swatch></span>' +
-              '<span data-phone-label>' + FINISH_NAMES[0] + '</span>' +
-            '</div>' +
             '<div class="phone-3d-track-hit" data-phone-scrollbar role="slider" aria-label="Scroll 3D turnaround" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">' +
               '<div class="phone-3d-track">' +
                 '<div class="phone-3d-thumb" style="height:' + (thumbFrac * 100) + '%;top:calc(var(--p) * ' + (100 - thumbFrac * 100) + '%);"></div>' +
@@ -489,8 +484,6 @@
     var stage = mount.querySelector('[data-phone-stage]');
     var scrollbar = mount.querySelector('[data-phone-scrollbar]');
     var orb = mount.querySelector('[data-phone-orb]');
-    var finishSwatch = mount.querySelector('[data-phone-swatch]');
-    var finishLabel = mount.querySelector('[data-phone-label]');
     var dimBadge = mount.closest('.figma-frame') && mount.closest('.figma-frame').querySelector('[data-frame-dims]');
 
     var progress = 0;
@@ -695,11 +688,6 @@
         for (var mk = 0; mk < rig.finishMats.length; mk++) {
           rig.finishMats[mk].color.copy(tint);
         }
-        if (finishSwatch && finishLabel) {
-          var mobIdx = Math.min(FINISHES.length - 1, Math.round(normTurns));
-          finishSwatch.style.backgroundColor = '#' + tint.getHexString();
-          finishLabel.textContent = FINISH_NAMES[mobIdx] + ' · ' + Math.round(normTurns * 360) + '°';
-        }
         if (dimBadge && orb.clientWidth > 0) {
           dimBadge.textContent = Math.round(mount.offsetWidth) + ' × ' + Math.round(mount.offsetHeight);
         }
@@ -730,11 +718,6 @@
         rig.finishMats[mIdx].color.copy(tint);
       }
 
-      if (finishSwatch && finishLabel) {
-        var activeFinishIdx = Math.min(FINISHES.length - 1, Math.round(smooth * TURNS));
-        finishSwatch.style.backgroundColor = '#' + tint.getHexString();
-        finishLabel.textContent = FINISH_NAMES[activeFinishIdx] + ' · ' + Math.round(smooth * 360 * TURNS) + '°';
-      }
       if (dimBadge && orb.clientWidth > 0) {
         dimBadge.textContent = Math.round(mount.offsetWidth) + ' × ' + Math.round(mount.offsetHeight);
       }

@@ -70,7 +70,9 @@ h1 { font-size: var(--testo-xl); }
   text-align: inherit;
   outline: none;
 }
-.header-safe-cap {
+.header-safe-cap,
+.bottom-safe-cap,
+.bottom-safe-grad {
   display: none;
 }
 .menu-nome > span { grid-area: 1 / 1; }
@@ -188,12 +190,9 @@ main.contenitore {
   height: 100vh;
   height: 100lvh;
   min-height: calc(100vh + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   overflow: hidden;
   background: #000000;
-  isolation: isolate;
 }
 
 .text-clip-video {
@@ -208,26 +207,14 @@ main.contenitore {
   backface-visibility: hidden;
 }
 
-.text-clip-stencil {
+.text-clip-canvas {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   z-index: 2;
-  width: var(--stencil-w, 92%);
-  aspect-ratio: 1400 / 260;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1);
-  transform-origin: center center;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-}
-
-.text-clip-stencil svg {
-  display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  pointer-events: none;
+  display: block;
 }
 
 /* ── Layout pagina Works (Home) ────────────────────────── */
@@ -1412,38 +1399,6 @@ body.pagina-progetto.figma-dark .phone-3d-stage-box {
   height: 100cqh;
 }
 
-.phone-3d-finish {
-  position: absolute;
-  top: 1rem;
-  left: 1.15rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-testo);
-  font-size: 0.72rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: #666666;
-  pointer-events: none;
-  z-index: 3;
-}
-
-body.pagina-progetto.figma-dark .phone-3d-finish {
-  color: #aaaaaa;
-}
-
-.phone-3d-swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  background: #6d727b;
-}
-
-body.pagina-progetto.figma-dark .phone-3d-swatch {
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
 .phone-3d-track-hit {
   position: absolute;
   right: 0.45rem;
@@ -2078,6 +2033,44 @@ html.skip-loader #loader { display: none !important; }
     background-color: rgb(var(--hdr-rgb, 245, 245, 245));
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
+  }
+
+  /* Fascia inferiore speculare all'header (copre safe-area e barra flottante Safari iOS 26 con lo stesso --hdr-rgb) */
+  .bottom-safe-cap {
+    display: block;
+    position: fixed;
+    bottom: -6rem;
+    left: 0;
+    right: 0;
+    height: calc(6rem + env(safe-area-inset-bottom, 0px) + 0.5rem);
+    z-index: 89;
+    pointer-events: none;
+    background-color: rgb(var(--hdr-rgb, 245, 245, 245));
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+
+  .bottom-safe-grad {
+    display: block;
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.45rem);
+    left: 0;
+    right: 0;
+    height: 3.75rem;
+    z-index: 88;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(var(--hdr-rgb, 245, 245, 245), 1) 0%,
+      rgba(var(--hdr-rgb, 245, 245, 245), 0.92) 20%,
+      rgba(var(--hdr-rgb, 245, 245, 245), 0.68) 46%,
+      rgba(var(--hdr-rgb, 245, 245, 245), 0.34) 72%,
+      rgba(var(--hdr-rgb, 245, 245, 245), 0) 100%
+    );
+  }
+
+  .footer {
+    padding-bottom: calc(var(--spazio-l) + env(safe-area-inset-bottom, 0px) + 1rem);
   }
 
   /* Gradiente morbido sullo sfondo della pagina sotto alla fascia solida */
