@@ -372,13 +372,14 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
   ].join('<span class="linea linea-corta" aria-hidden="true"></span>');
   const extraBody = current === 'progetto' ? `<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>` : '';
   const isDarkInit = current === 'chi-sono' || current === 'home';
+  const initBg = isDarkInit ? '#000000' : (current === 'progetto' ? '#fafafa' : '#f5f5f5');
   const bodyCls = current ? (current === 'home' ? ' class="pagina-home hero-under-header"' : ` class="pagina-${current}"`) : '';
   return `<!doctype html>
-<html lang="${site.lingua || 'it'}" style="background-color:${isDarkInit ? '#000000' : '#f5f5f5'};">
+<html lang="${site.lingua || 'it'}" style="background-color:${initBg};">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="${isDarkInit ? '#000000' : '#f5f5f5'}">
+<meta name="theme-color" content="${initBg}">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(desc || site.descrizione)}">
 <meta property="og:title" content="${esc(full)}">
@@ -390,7 +391,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.3">
+<link rel="stylesheet" href="${p}css/style.css?v=5.12">
 </head>
 <body${bodyCls}>
 ${pageLoaderHtml}
@@ -450,6 +451,7 @@ ${extraBody}
   </nav>
 </header>
 <div class="corpo-pagina">
+  ${current === 'progetto' ? '<div class="figma-canvas-stage" aria-hidden="true"><div class="figma-canvas-grid" id="figmaCanvasGrid"></div></div>' : ''}
   ${hero_html}
   <main id="contenuto" class="contenitore">
 ${body}
@@ -826,16 +828,50 @@ ${body}
     updateProgress();
   }
 
-  // ── Horizontal sticky scroll per galleria progetti (offset: ["start start", "end end"]) ──
+  // ── Figma Workspace & Horizontal sticky scroll per galleria progetti ──
   var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
-  if (hContainers.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  var figmaZoomLevels = [0.75, 0.85, 1.0, 1.15];
+  var figmaZoomIdx = 2;
+  var figmaDock = document.getElementById('figmaDock');
+  var figmaSelLabel = document.getElementById('figmaSelLabel');
+  var figmaZoomStat = document.getElementById('figmaZoomStat');
+  var figmaFrameCounter = document.getElementById('figmaFrameCounter');
+  var figmaSectionCounter = document.getElementById('figmaSectionCounter');
+
+  function updateAllFrameDims() {
+    document.querySelectorAll('.figma-frame').forEach(function(frame) {
+      var body = frame.querySelector('.figma-frame-body');
+      var badge = frame.querySelector('[data-frame-dims]');
+      if (body && badge && body.offsetWidth > 0) {
+        badge.textContent = Math.round(body.offsetWidth) + ' × ' + Math.round(body.offsetHeight);
+      }
+    });
+  }
+
+  document.querySelectorAll('.figma-frame').forEach(function(frame) {
+    frame.addEventListener('mouseenter', function() {
+      var name = frame.getAttribute('data-frame-name');
+      if (figmaSelLabel && name) figmaSelLabel.textContent = 'SEL: ' + name.toUpperCase();
+    });
+    frame.addEventListener('click', function() {
+      document.querySelectorAll('.figma-frame.is-selected').forEach(function(el) {
+        if (el !== frame) el.classList.remove('is-selected');
+      });
+      frame.classList.add('is-selected');
+      var name = frame.getAttribute('data-frame-name');
+      if (figmaSelLabel && name) figmaSelLabel.textContent = 'SEL: ' + name.toUpperCase();
+    });
+  });
+
+  if (hContainers.length) {
+    var reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     hContainers.forEach(function(container) {
       var sticky = container.querySelector('.showcase-h-sticky');
       var track = container.querySelector('.showcase-h-track');
       var items = container.querySelectorAll('.showcase-h-item');
-      if (!sticky || !track || items.length <= 1) {
+      if (!sticky || !track || !items.length) return;
+      if (items.length <= 1 || reducedMotion) {
         container.classList.add('is-single');
-        return;
       }
 
       var posStart = 0;
@@ -845,16 +881,34 @@ ${body}
       var currentX = 0;
       var targetX = 0;
       var rafId = null;
+      var canvasGrid = document.getElementById('figmaCanvasGrid');
+
+      function syncCanvasBg() {
+        if (!canvasGrid) return;
+        // Parallasse concorde sul piano canvas: lo sfondo segue il senso delle card (wrap GPU modulo 28px)
+        var bgX = (currentX - posStart) * 0.45;
+        var wrapX = ((bgX % 28) + 28) % 28 - 28;
+        canvasGrid.style.transform = 'translate3d(' + wrapX.toFixed(3) + 'px, 0, 0)';
+      }
+
+      function syncCounter(progress) {
+        var total = items.length;
+        var activeIdx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+        var text = String(activeIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        if (figmaFrameCounter) figmaFrameCounter.textContent = text;
+        if (figmaSectionCounter) figmaSectionCounter.textContent = text;
+      }
 
       function updateTarget() {
         var rect = container.getBoundingClientRect();
         var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
         targetX = posStart + progress * (posEnd - posStart);
+        syncCounter(progress);
       }
 
       function measure() {
         var showcaseRoot = container.closest('.progetto-showcase') || container;
-        if (window.innerWidth <= 704) {
+        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) {
           if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = null;
@@ -865,14 +919,19 @@ ${body}
           track.style.transform = '';
           currentX = 0;
           targetX = 0;
+          if (canvasGrid) canvasGrid.style.transform = '';
+          syncCounter(0);
+          updateAllFrameDims();
           return;
         }
 
+        var zoomScale = figmaZoomLevels[figmaZoomIdx] || 1;
         var stickyW = sticky.clientWidth || window.innerWidth;
         var heroEl = document.querySelector('.progetto-hero-media');
         var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
         var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
-        var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+        var baseH = Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540));
+        var targetH = Math.round(baseH * zoomScale);
         showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
 
         var firstItem = items[0];
@@ -889,37 +948,158 @@ ${body}
         updateTarget();
         currentX = targetX;
         track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        syncCanvasBg();
+        updateAllFrameDims();
       }
 
       function tick() {
         rafId = null;
-        if (window.innerWidth <= 704) return;
+        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
         updateTarget();
         var diff = targetX - currentX;
         if (Math.abs(diff) < 0.25) {
           currentX = targetX;
           track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+          syncCanvasBg();
           return;
         }
         currentX += diff * 0.22;
         track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        syncCanvasBg();
         rafId = requestAnimationFrame(tick);
       }
 
       function onScroll() {
-        if (window.innerWidth <= 704) return;
+        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
         if (!rafId) rafId = requestAnimationFrame(tick);
       }
 
+      function jumpToFrame(delta) {
+        if (items.length <= 1 || window.innerWidth <= 704) return;
+        var rect = container.getBoundingClientRect();
+        var curProgress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+        var curIdx = Math.round(curProgress * (items.length - 1));
+        var nextIdx = Math.min(items.length - 1, Math.max(0, curIdx + delta));
+        var containerTopDoc = rect.top + (window.pageYOffset || document.documentElement.scrollTop);
+        var targetScroll = containerTopDoc - stickyTop + (nextIdx / (items.length - 1)) * scrollable;
+        window.scrollTo({ top: Math.round(targetScroll), behavior: 'smooth' });
+      }
+
+      var figmaDockStepper = figmaDock ? figmaDock.querySelector('#figmaDockStepper') : null;
+      function updateStepperVis() {
+        if (!figmaDockStepper) return;
+        if (items.length <= 1 || window.innerWidth <= 704) {
+          figmaDockStepper.classList.remove('visibile');
+          figmaDockStepper.setAttribute('aria-hidden', 'true');
+          return;
+        }
+        var r = container.getBoundingClientRect();
+        var vh = window.innerHeight || 900;
+        var inShowcase = r.top <= vh * 0.72 && r.bottom >= vh * 0.28;
+        figmaDockStepper.classList.toggle('visibile', inShowcase);
+        figmaDockStepper.setAttribute('aria-hidden', inShowcase ? 'false' : 'true');
+      }
+
       measure();
+      updateStepperVis();
       if (window.ResizeObserver) {
-        var ro = new ResizeObserver(measure);
+        var ro = new ResizeObserver(function() { measure(); updateStepperVis(); });
         ro.observe(track);
       }
       window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('scroll', updateStepperVis, { passive: true });
       window.addEventListener('resize', measure, { passive: true });
-      window.addEventListener('load', measure, { passive: true });
+      window.addEventListener('resize', updateStepperVis, { passive: true });
+      window.addEventListener('load', function() { measure(); updateStepperVis(); }, { passive: true });
+
+      if (figmaDock) {
+        figmaDock.querySelectorAll('[data-step]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            jumpToFrame(parseInt(btn.getAttribute('data-step'), 10) || 0);
+          });
+        });
+        figmaDock.querySelectorAll('[data-zoom]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var act = btn.getAttribute('data-zoom');
+            if (act === '-') figmaZoomIdx = Math.max(0, figmaZoomIdx - 1);
+            else if (act === '+') figmaZoomIdx = Math.min(figmaZoomLevels.length - 1, figmaZoomIdx + 1);
+            else figmaZoomIdx = 2;
+            var pct = Math.round((figmaZoomLevels[figmaZoomIdx] || 1) * 100) + '%';
+            var valBtn = figmaDock.querySelector('[data-zoom="reset"]');
+            if (valBtn) valBtn.textContent = pct;
+            if (figmaZoomStat) figmaZoomStat.textContent = pct;
+            measure();
+          });
+        });
+
+        var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
+        if (gridBtn) {
+          gridBtn.addEventListener('click', function() {
+            var hidden = document.body.classList.toggle('figma-no-grid');
+            gridBtn.classList.toggle('attivo', !hidden);
+          });
+        }
+
+        window.addEventListener('keydown', function(e) {
+          if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+          var k = (e.key || '').toLowerCase();
+          if (k === 'g' && gridBtn) gridBtn.click();
+          else if (e.key === '[') jumpToFrame(-1);
+          else if (e.key === ']') jumpToFrame(1);
+        });
+      }
     });
+  } else {
+    updateAllFrameDims();
+    window.addEventListener('resize', updateAllFrameDims, { passive: true });
+    window.addEventListener('load', updateAllFrameDims, { passive: true });
+  }
+
+  if (figmaDock) {
+    var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
+    var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
+    function applyWorkspaceTheme(mode, persist) {
+      var isDark = mode === 'dark';
+      document.body.classList.toggle('figma-dark', isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#0d0d0d' : '#fafafa';
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', isDark ? '#0d0d0d' : '#fafafa');
+      if (themeBtn) {
+        themeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        themeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
+      }
+      if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
+      if (persist) {
+        try { localStorage.setItem('fatpix_project_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+    }
+    var savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('fatpix_project_theme') || 'light'; } catch (e) {}
+    applyWorkspaceTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function() {
+        var nextDark = !document.body.classList.contains('figma-dark');
+        applyWorkspaceTheme(nextDark ? 'dark' : 'light', true);
+      });
+    }
+
+    var footerEl = document.querySelector('.footer');
+    var seqEl = document.querySelector('.sequenza');
+    var updateDockVis = function() {
+      var docH = document.documentElement.scrollHeight;
+      var winH = window.innerHeight;
+      var scY = window.pageYOffset || document.documentElement.scrollTop;
+      var footH = footerEl ? footerEl.offsetHeight : 220;
+      var nearFooter = (scY + winH >= docH - footH * 0.45);
+      if (!nearFooter && seqEl) {
+        var sr = seqEl.getBoundingClientRect();
+        if (sr.top < winH - 90) nearFooter = true;
+      }
+      figmaDock.classList.toggle('nascosto', nearFooter);
+    };
+    window.addEventListener('scroll', updateDockVis, { passive: true });
+    window.addEventListener('resize', updateDockVis, { passive: true });
+    updateDockVis();
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──
@@ -1260,8 +1440,16 @@ lavori.forEach((l, i) => {
     m.cliente ? `<div><dt>Client</dt><dd>${esc(m.cliente)}</dd></div>` : ''
   ].filter(Boolean).join('\n');
 
-  const heroHtml = m.hero ? `<div class="progetto-hero-media">${renderMedia(m.hero, `Hero di ${m.titolo}`, { priority: true, lazy: false })}</div>` : '';
-  const conceptHtml = m.concept ? `<div class="progetto-concept-media">${renderMedia(m.concept, `Concept di ${m.titolo}`, { lazy: false })}</div>` : '';
+  const frameHandles = `<span class="figma-handle tl" aria-hidden="true"></span><span class="figma-handle tr" aria-hidden="true"></span><span class="figma-handle bl" aria-hidden="true"></span><span class="figma-handle br" aria-hidden="true"></span>`;
+
+  const heroHtml = m.hero ? `<div class="progetto-hero-media figma-frame" data-frame-name="00 · Hero Cover">
+    <div class="figma-frame-head"><span class="figma-frame-name"># hero-cover</span><span class="figma-frame-dims" data-frame-dims>16:9</span></div>
+    <div class="figma-frame-body">${renderMedia(m.hero, `Hero di ${m.titolo}`, { priority: true, lazy: false })}${frameHandles}</div>
+  </div>` : '';
+  const conceptHtml = m.concept ? `<div class="progetto-concept-media figma-frame" data-frame-name="Concept Board">
+    <div class="figma-frame-head"><span class="figma-frame-name"># concept-board</span><span class="figma-frame-dims" data-frame-dims>4:3</span></div>
+    <div class="figma-frame-body">${renderMedia(m.concept, `Concept di ${m.titolo}`, { lazy: false })}${frameHandles}</div>
+  </div>` : '';
 
   const allowedFormats = new Set(['auto', 'orizzontale', 'panoramico', 'banner', 'verticale', 'mobile', 'quadrato']);
   const normalizeFmt = (val, fallback = 'auto') => {
@@ -1300,17 +1488,22 @@ lavori.forEach((l, i) => {
 
   const showcaseSlidesHtml = showcaseItems.map((item, idx) => {
     const num = String(idx + 1).padStart(2, '0');
-    const lblHtml = item.label ? `<span class="showcase-h-label">${esc(item.label)}</span>` : '';
-    return `<figure class="showcase-h-item">
-      <div class="showcase-h-media fmt-${item.fmt}">${renderMedia(item.src, `${m.titolo}${item.label ? ` — ${item.label}` : ''}`, { lazy: false })}</div>
-      <figcaption class="showcase-h-caption">
-        <span class="showcase-h-num">${num}</span>
-        ${lblHtml}
-      </figcaption>
+    const lblText = item.label ? `${num} / ${item.label}` : `Frame ${num}`;
+    return `<figure class="showcase-h-item figma-frame" data-frame-name="${esc(lblText)}">
+      <div class="figma-frame-head">
+        <span class="figma-frame-name"># ${esc(lblText)}</span>
+        <span class="figma-frame-dims" data-frame-dims>—</span>
+      </div>
+      <div class="showcase-h-media figma-frame-body fmt-${item.fmt}">${renderMedia(item.src, `${m.titolo}${item.label ? ` — ${item.label}` : ''}`, { lazy: false })}${frameHandles}</div>
     </figure>`;
   }).join('\n');
 
+  const totalCountPad = String(showcaseItems.length).padStart(2, '0');
   const showcaseHtml = showcaseItems.length ? `<section class="progetto-showcase" aria-label="Galleria del progetto">
+  <div class="figma-section-bar">
+    <span>Canvas / Frames (${totalCountPad})</span>
+    <span class="figma-section-hint">Scroll to navigate frames · <strong id="figmaSectionCounter">01 / ${totalCountPad}</strong></span>
+  </div>
   <div class="showcase-h-scroll" data-showcase-horizontal>
     <div class="showcase-h-sticky">
       <div class="showcase-h-track">
@@ -1320,19 +1513,69 @@ lavori.forEach((l, i) => {
   </div>
 </section>` : '';
 
-  const detailBody = `<article class="progetto-dettaglio">
+  const dockHtml = showcaseItems.length ? `<div class="figma-dock" id="figmaDock" role="toolbar" aria-label="Workspace controls">
+  <div class="figma-dock-main">
+    <div class="figma-dock-group">
+      <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
+    </div>
+    <span class="figma-dock-sep" aria-hidden="true"></span>
+    <div class="figma-dock-group">
+      <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
+      <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
+      <button type="button" data-zoom="+" aria-label="Zoom in">+</button>
+    </div>
+    ${showcaseItems.length > 1 ? `<div class="figma-dock-stepper" id="figmaDockStepper" aria-hidden="true">
+      <span class="figma-dock-sep" aria-hidden="true"></span>
+      <div class="figma-dock-group">
+        <button type="button" data-step="-1" aria-label="Previous frame">&lt;</button>
+        <span class="figma-frame-counter" id="figmaFrameCounter">01 / ${totalCountPad}</span>
+        <button type="button" data-step="1" aria-label="Next frame">&gt;</button>
+      </div>
+    </div>` : ''}
+  </div>
+  <div class="figma-dock-theme">
+    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="false" aria-label="Toggle light and dark theme" title="Light mode (click for Dark)">
+      <span class="figma-theme-led" aria-hidden="true"></span>
+      <span class="figma-theme-text" id="figmaThemeLabel">Light</span>
+      <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
+    </button>
+  </div>
+</div>` : '';
+
+  const detailBody = `<article class="progetto-dettaglio figma-workspace">
+<div class="figma-topbar" aria-label="Workspace status">
+  <div class="figma-topbar-left">
+    <span class="figma-dot" aria-hidden="true"></span>
+    <span class="figma-crumb"><span class="figma-brand-tag">FATPIX</span> / Works / <strong>${esc(m.titolo || '')}</strong></span>
+  </div>
+  <div class="figma-topbar-right">
+    <span id="figmaSelLabel">Frame: Hero</span>
+    <span class="figma-sep" aria-hidden="true">·</span>
+    <span>Grid: 28px</span>
+    <span class="figma-sep" aria-hidden="true">·</span>
+    <span id="figmaZoomStat">100%</span>
+  </div>
+</div>
+
 <header class="progetto-testata">
   <div class="progetto-testata-griglia${!m.hero ? ' senza-hero' : ''}">
     ${heroHtml}
-    <dl class="meta progetto-meta">
-      ${metaItems}
-    </dl>
+    <aside class="figma-inspector-panel">
+      <div class="figma-inspector-head" aria-hidden="true">
+        <span class="figma-inspector-tabs"><span class="figma-tab attivo">Design</span><span class="figma-tab">Specs</span></span>
+        <span>${esc(m.anno || 'LIVE')}</span>
+      </div>
+      <dl class="meta progetto-meta">
+        ${metaItems}
+      </dl>
+    </aside>
   </div>
 </header>
 
 <div class="progetto-intro-griglia">
   ${conceptHtml}
-  <div class="testo progetto-testo">
+  <div class="testo progetto-testo figma-note">
+    <div class="figma-frame-head"><span class="figma-frame-name">T · project-brief</span><span class="figma-frame-dims">AUTO</span></div>
     ${paras(l.body)}
     ${links ? `<p>${links}</p>` : ''}
   </div>
@@ -1341,6 +1584,7 @@ lavori.forEach((l, i) => {
 ${showcaseHtml}
 
 ${nav}
+${dockHtml}
 </article>`;
 
   write(`lavori/${l.slug}`, page({

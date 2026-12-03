@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" href="../fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/tokens.css?v=3.0">
-<link rel="stylesheet" href="../css/style.css?v=5.3">
+<link rel="stylesheet" href="../css/style.css?v=5.12">
 </head>
 <body class="pagina-chi-sono">
 <div id="pageLoader" class="page-loader" aria-hidden="true">
@@ -1027,16 +1027,50 @@
     updateProgress();
   }
 
-  // ── Horizontal sticky scroll per galleria progetti (offset: ["start start", "end end"]) ──
+  // ── Figma Workspace & Horizontal sticky scroll per galleria progetti ──
   var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
-  if (hContainers.length && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  var figmaZoomLevels = [0.75, 0.85, 1.0, 1.15];
+  var figmaZoomIdx = 2;
+  var figmaDock = document.getElementById('figmaDock');
+  var figmaSelLabel = document.getElementById('figmaSelLabel');
+  var figmaZoomStat = document.getElementById('figmaZoomStat');
+  var figmaFrameCounter = document.getElementById('figmaFrameCounter');
+  var figmaSectionCounter = document.getElementById('figmaSectionCounter');
+
+  function updateAllFrameDims() {
+    document.querySelectorAll('.figma-frame').forEach(function(frame) {
+      var body = frame.querySelector('.figma-frame-body');
+      var badge = frame.querySelector('[data-frame-dims]');
+      if (body && badge && body.offsetWidth > 0) {
+        badge.textContent = Math.round(body.offsetWidth) + ' × ' + Math.round(body.offsetHeight);
+      }
+    });
+  }
+
+  document.querySelectorAll('.figma-frame').forEach(function(frame) {
+    frame.addEventListener('mouseenter', function() {
+      var name = frame.getAttribute('data-frame-name');
+      if (figmaSelLabel && name) figmaSelLabel.textContent = 'SEL: ' + name.toUpperCase();
+    });
+    frame.addEventListener('click', function() {
+      document.querySelectorAll('.figma-frame.is-selected').forEach(function(el) {
+        if (el !== frame) el.classList.remove('is-selected');
+      });
+      frame.classList.add('is-selected');
+      var name = frame.getAttribute('data-frame-name');
+      if (figmaSelLabel && name) figmaSelLabel.textContent = 'SEL: ' + name.toUpperCase();
+    });
+  });
+
+  if (hContainers.length) {
+    var reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     hContainers.forEach(function(container) {
       var sticky = container.querySelector('.showcase-h-sticky');
       var track = container.querySelector('.showcase-h-track');
       var items = container.querySelectorAll('.showcase-h-item');
-      if (!sticky || !track || items.length <= 1) {
+      if (!sticky || !track || !items.length) return;
+      if (items.length <= 1 || reducedMotion) {
         container.classList.add('is-single');
-        return;
       }
 
       var posStart = 0;
@@ -1046,16 +1080,34 @@
       var currentX = 0;
       var targetX = 0;
       var rafId = null;
+      var canvasGrid = document.getElementById('figmaCanvasGrid');
+
+      function syncCanvasBg() {
+        if (!canvasGrid) return;
+        // Parallasse concorde sul piano canvas: lo sfondo segue il senso delle card (wrap GPU modulo 28px)
+        var bgX = (currentX - posStart) * 0.45;
+        var wrapX = ((bgX % 28) + 28) % 28 - 28;
+        canvasGrid.style.transform = 'translate3d(' + wrapX.toFixed(3) + 'px, 0, 0)';
+      }
+
+      function syncCounter(progress) {
+        var total = items.length;
+        var activeIdx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+        var text = String(activeIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+        if (figmaFrameCounter) figmaFrameCounter.textContent = text;
+        if (figmaSectionCounter) figmaSectionCounter.textContent = text;
+      }
 
       function updateTarget() {
         var rect = container.getBoundingClientRect();
         var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
         targetX = posStart + progress * (posEnd - posStart);
+        syncCounter(progress);
       }
 
       function measure() {
         var showcaseRoot = container.closest('.progetto-showcase') || container;
-        if (window.innerWidth <= 704) {
+        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) {
           if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = null;
@@ -1066,14 +1118,19 @@
           track.style.transform = '';
           currentX = 0;
           targetX = 0;
+          if (canvasGrid) canvasGrid.style.transform = '';
+          syncCounter(0);
+          updateAllFrameDims();
           return;
         }
 
+        var zoomScale = figmaZoomLevels[figmaZoomIdx] || 1;
         var stickyW = sticky.clientWidth || window.innerWidth;
         var heroEl = document.querySelector('.progetto-hero-media');
         var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
         var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
-        var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+        var baseH = Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540));
+        var targetH = Math.round(baseH * zoomScale);
         showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
 
         var firstItem = items[0];
@@ -1090,37 +1147,158 @@
         updateTarget();
         currentX = targetX;
         track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        syncCanvasBg();
+        updateAllFrameDims();
       }
 
       function tick() {
         rafId = null;
-        if (window.innerWidth <= 704) return;
+        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
         updateTarget();
         var diff = targetX - currentX;
         if (Math.abs(diff) < 0.25) {
           currentX = targetX;
           track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+          syncCanvasBg();
           return;
         }
         currentX += diff * 0.22;
         track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
+        syncCanvasBg();
         rafId = requestAnimationFrame(tick);
       }
 
       function onScroll() {
-        if (window.innerWidth <= 704) return;
+        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
         if (!rafId) rafId = requestAnimationFrame(tick);
       }
 
+      function jumpToFrame(delta) {
+        if (items.length <= 1 || window.innerWidth <= 704) return;
+        var rect = container.getBoundingClientRect();
+        var curProgress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+        var curIdx = Math.round(curProgress * (items.length - 1));
+        var nextIdx = Math.min(items.length - 1, Math.max(0, curIdx + delta));
+        var containerTopDoc = rect.top + (window.pageYOffset || document.documentElement.scrollTop);
+        var targetScroll = containerTopDoc - stickyTop + (nextIdx / (items.length - 1)) * scrollable;
+        window.scrollTo({ top: Math.round(targetScroll), behavior: 'smooth' });
+      }
+
+      var figmaDockStepper = figmaDock ? figmaDock.querySelector('#figmaDockStepper') : null;
+      function updateStepperVis() {
+        if (!figmaDockStepper) return;
+        if (items.length <= 1 || window.innerWidth <= 704) {
+          figmaDockStepper.classList.remove('visibile');
+          figmaDockStepper.setAttribute('aria-hidden', 'true');
+          return;
+        }
+        var r = container.getBoundingClientRect();
+        var vh = window.innerHeight || 900;
+        var inShowcase = r.top <= vh * 0.72 && r.bottom >= vh * 0.28;
+        figmaDockStepper.classList.toggle('visibile', inShowcase);
+        figmaDockStepper.setAttribute('aria-hidden', inShowcase ? 'false' : 'true');
+      }
+
       measure();
+      updateStepperVis();
       if (window.ResizeObserver) {
-        var ro = new ResizeObserver(measure);
+        var ro = new ResizeObserver(function() { measure(); updateStepperVis(); });
         ro.observe(track);
       }
       window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('scroll', updateStepperVis, { passive: true });
       window.addEventListener('resize', measure, { passive: true });
-      window.addEventListener('load', measure, { passive: true });
+      window.addEventListener('resize', updateStepperVis, { passive: true });
+      window.addEventListener('load', function() { measure(); updateStepperVis(); }, { passive: true });
+
+      if (figmaDock) {
+        figmaDock.querySelectorAll('[data-step]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            jumpToFrame(parseInt(btn.getAttribute('data-step'), 10) || 0);
+          });
+        });
+        figmaDock.querySelectorAll('[data-zoom]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var act = btn.getAttribute('data-zoom');
+            if (act === '-') figmaZoomIdx = Math.max(0, figmaZoomIdx - 1);
+            else if (act === '+') figmaZoomIdx = Math.min(figmaZoomLevels.length - 1, figmaZoomIdx + 1);
+            else figmaZoomIdx = 2;
+            var pct = Math.round((figmaZoomLevels[figmaZoomIdx] || 1) * 100) + '%';
+            var valBtn = figmaDock.querySelector('[data-zoom="reset"]');
+            if (valBtn) valBtn.textContent = pct;
+            if (figmaZoomStat) figmaZoomStat.textContent = pct;
+            measure();
+          });
+        });
+
+        var gridBtn = figmaDock.querySelector('[data-toggle="grid"]');
+        if (gridBtn) {
+          gridBtn.addEventListener('click', function() {
+            var hidden = document.body.classList.toggle('figma-no-grid');
+            gridBtn.classList.toggle('attivo', !hidden);
+          });
+        }
+
+        window.addEventListener('keydown', function(e) {
+          if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+          var k = (e.key || '').toLowerCase();
+          if (k === 'g' && gridBtn) gridBtn.click();
+          else if (e.key === '[') jumpToFrame(-1);
+          else if (e.key === ']') jumpToFrame(1);
+        });
+      }
     });
+  } else {
+    updateAllFrameDims();
+    window.addEventListener('resize', updateAllFrameDims, { passive: true });
+    window.addEventListener('load', updateAllFrameDims, { passive: true });
+  }
+
+  if (figmaDock) {
+    var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
+    var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
+    function applyWorkspaceTheme(mode, persist) {
+      var isDark = mode === 'dark';
+      document.body.classList.toggle('figma-dark', isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#0d0d0d' : '#fafafa';
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', isDark ? '#0d0d0d' : '#fafafa');
+      if (themeBtn) {
+        themeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        themeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
+      }
+      if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
+      if (persist) {
+        try { localStorage.setItem('fatpix_project_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+    }
+    var savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('fatpix_project_theme') || 'light'; } catch (e) {}
+    applyWorkspaceTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function() {
+        var nextDark = !document.body.classList.contains('figma-dark');
+        applyWorkspaceTheme(nextDark ? 'dark' : 'light', true);
+      });
+    }
+
+    var footerEl = document.querySelector('.footer');
+    var seqEl = document.querySelector('.sequenza');
+    var updateDockVis = function() {
+      var docH = document.documentElement.scrollHeight;
+      var winH = window.innerHeight;
+      var scY = window.pageYOffset || document.documentElement.scrollTop;
+      var footH = footerEl ? footerEl.offsetHeight : 220;
+      var nearFooter = (scY + winH >= docH - footH * 0.45);
+      if (!nearFooter && seqEl) {
+        var sr = seqEl.getBoundingClientRect();
+        if (sr.top < winH - 90) nearFooter = true;
+      }
+      figmaDock.classList.toggle('nascosto', nearFooter);
+    };
+    window.addEventListener('scroll', updateDockVis, { passive: true });
+    window.addEventListener('resize', updateDockVis, { passive: true });
+    updateDockVis();
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──
