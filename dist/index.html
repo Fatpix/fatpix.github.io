@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css?v=3.0">
-<link rel="stylesheet" href="css/style.css?v=5.2">
+<link rel="stylesheet" href="css/style.css?v=5.3">
 </head>
 <body class="pagina-home hero-under-header"><script>try{var r=false,n=performance.getEntriesByType('navigation')[0];if(n)r=(n.type==='reload');else if(performance.navigation)r=(performance.navigation.type===1);if(document.referrer&&new URL(document.referrer).origin===window.location.origin&&sessionStorage.getItem('portfolio_loader_shown')&&!r){document.documentElement.classList.add('skip-loader');}}catch(e){}</script><div id="loader" aria-hidden="true"><div class="loader-inner"><div class="loader-log" id="loaderLog"></div><div class="loader-barra"><div class="loader-fill" id="loaderFill"></div></div><p class="loader-pct" id="loaderPct">0%</p></div></div>
 <div id="pageLoader" class="page-loader" aria-hidden="true">
@@ -560,23 +560,32 @@
       }
 
       function measure() {
-        var stickyW = sticky.clientWidth || window.innerWidth;
         var showcaseRoot = container.closest('.progetto-showcase') || container;
-        if (window.innerWidth > 704) {
-          var heroEl = document.querySelector('.progetto-hero-media');
-          var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
-          var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
-          var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
-          showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
-        } else {
+        if (window.innerWidth <= 704) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
           showcaseRoot.style.removeProperty('--showcase-h');
+          container.style.height = '';
+          sticky.style.top = '';
+          track.style.transform = '';
+          currentX = 0;
+          targetX = 0;
+          return;
         }
+
+        var stickyW = sticky.clientWidth || window.innerWidth;
+        var heroEl = document.querySelector('.progetto-hero-media');
+        var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
+        var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
+        var targetH = Math.round(Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540)));
+        showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
 
         var firstItem = items[0];
         var lastItem = items[items.length - 1];
         var stickyH = sticky.offsetHeight || 400;
-        var minTop = window.innerWidth <= 704 ? 84 : 76;
-        stickyTop = Math.max(minTop, Math.round((window.innerHeight - stickyH) / 2));
+        stickyTop = Math.max(76, Math.round((window.innerHeight - stickyH) / 2));
         sticky.style.top = stickyTop + 'px';
         posStart = Math.max(0, (stickyW - firstItem.offsetWidth) / 2);
         posEnd = (stickyW - lastItem.offsetWidth) / 2 - lastItem.offsetLeft;
@@ -591,6 +600,7 @@
 
       function tick() {
         rafId = null;
+        if (window.innerWidth <= 704) return;
         updateTarget();
         var diff = targetX - currentX;
         if (Math.abs(diff) < 0.25) {
@@ -604,6 +614,7 @@
       }
 
       function onScroll() {
+        if (window.innerWidth <= 704) return;
         if (!rafId) rafId = requestAnimationFrame(tick);
       }
 
