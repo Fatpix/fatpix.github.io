@@ -392,7 +392,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.17">
+<link rel="stylesheet" href="${p}css/style.css?v=5.18">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -584,7 +584,11 @@ ${body}
             document.body.classList.remove('hero-trans-dark', 'hero-trans-light');
           }
           var tc = document.querySelector('meta[name="theme-color"]');
-          if (tc) tc.setAttribute('content', isDarkDom ? '#000000' : '#f5f5f5');
+          if (tc) {
+            var hx = c.toString(16);
+            if (hx.length < 2) hx = '0' + hx;
+            tc.setAttribute('content', '#' + hx + hx + hx);
+          }
           lastHdrChannel = c;
         }
 
@@ -613,6 +617,14 @@ ${body}
 
       renderHero(true);
       window.addEventListener('scroll', wake, { passive: true });
+      window.addEventListener('load', function() {
+        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
+        renderHero(true);
+      }, { passive: true });
+      window.addEventListener('pageshow', function() {
+        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
+        renderHero(true);
+      }, { passive: true });
       window.addEventListener('resize', function() {
         var curW = window.innerWidth || 0;
         // Ignora resize solo verticali su mobile (barra Safari/Chrome) per evitare scatti del video
@@ -912,6 +924,22 @@ ${body}
         syncCounter(progress);
       }
 
+      function getActiveMobileIdx() {
+        var mid = (window.innerHeight || 800) * 0.46;
+        var bestIdx = 0;
+        var bestDist = Infinity;
+        for (var k = 0; k < items.length; k++) {
+          var ir = items[k].getBoundingClientRect();
+          var center = ir.top + ir.height * 0.5;
+          var d = Math.abs(center - mid);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = k;
+          }
+        }
+        return bestIdx;
+      }
+
       function measure() {
         var showcaseRoot = container.closest('.progetto-showcase') || container;
         if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) {
@@ -926,7 +954,7 @@ ${body}
           currentX = 0;
           targetX = 0;
           if (canvasGrid) canvasGrid.style.transform = '';
-          syncCounter(0);
+          syncCounter(items.length > 1 ? getActiveMobileIdx() / (items.length - 1) : 0);
           updateAllFrameDims();
           return;
         }
@@ -979,12 +1007,25 @@ ${body}
       }
 
       function onScroll() {
-        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
+        if (items.length <= 1) return;
+        if (window.innerWidth <= 704 || reducedMotion) {
+          syncCounter(getActiveMobileIdx() / (items.length - 1));
+          return;
+        }
         if (!rafId) rafId = requestAnimationFrame(tick);
       }
 
       function jumpToFrame(delta) {
-        if (items.length <= 1 || window.innerWidth <= 704) return;
+        if (items.length <= 1) return;
+        if (window.innerWidth <= 704) {
+          var curMob = getActiveMobileIdx();
+          var nextMob = Math.min(items.length - 1, Math.max(0, curMob + delta));
+          var ir = items[nextMob].getBoundingClientRect();
+          var topOffset = Math.max(68, Math.round((window.innerHeight - Math.min(ir.height, window.innerHeight * 0.72)) / 2));
+          var docTop = ir.top + (window.pageYOffset || document.documentElement.scrollTop);
+          window.scrollTo({ top: Math.round(docTop - topOffset), behavior: 'smooth' });
+          return;
+        }
         var rect = container.getBoundingClientRect();
         var curProgress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
         var curIdx = Math.round(curProgress * (items.length - 1));
@@ -997,7 +1038,7 @@ ${body}
       var figmaDockStepper = figmaDock ? figmaDock.querySelector('#figmaDockStepper') : null;
       function updateStepperVis() {
         if (!figmaDockStepper) return;
-        if (items.length <= 1 || window.innerWidth <= 704) {
+        if (items.length <= 1) {
           figmaDockStepper.classList.remove('visibile');
           figmaDockStepper.setAttribute('aria-hidden', 'true');
           return;
@@ -1544,8 +1585,8 @@ lavori.forEach((l, i) => {
     <div class="figma-dock-group">
       <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
     </div>
-    ${showcaseItems.length ? `<span class="figma-dock-sep" aria-hidden="true"></span>
-    <div class="figma-dock-group">
+    ${showcaseItems.length ? `<span class="figma-dock-sep figma-dock-zoom-sep" aria-hidden="true"></span>
+    <div class="figma-dock-group figma-dock-zoom">
       <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
       <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
       <button type="button" data-zoom="+" aria-label="Zoom in">+</button>

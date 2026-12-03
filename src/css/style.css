@@ -1674,9 +1674,56 @@ body.pagina-progetto.figma-dark .phone-3d-track {
 }
 
 @media (max-width: 44rem) {
-  .figma-dock,
-  .figma-section-hint {
+  .figma-section-hint,
+  .figma-dock-zoom-sep,
+  .figma-dock-zoom {
     display: none !important;
+  }
+  .figma-dock {
+    bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.4rem;
+    max-width: calc(100vw - 1.25rem);
+    font-size: 0.7rem;
+  }
+  .figma-dock-main {
+    padding: 0.28rem 0.42rem;
+    gap: 0.3rem;
+  }
+  .figma-dock-theme {
+    padding: 0.28rem 0.34rem;
+  }
+  .figma-dock button {
+    padding: 0.24rem 0.38rem;
+    font-size: 0.7rem;
+    gap: 0.25rem;
+  }
+  .figma-dock button.figma-theme-btn {
+    padding: 0.2rem 0.34rem;
+    gap: 0.32rem;
+  }
+  .figma-theme-text {
+    min-width: 1.85rem;
+    font-size: 0.7rem;
+  }
+  .figma-theme-track {
+    width: 28px;
+    height: 16px;
+  }
+  .figma-theme-knob {
+    width: 12px;
+    height: 12px;
+  }
+  .figma-frame-counter {
+    min-width: 2.7rem;
+    font-size: 0.68rem;
+  }
+  .figma-dock-stepper {
+    gap: 0.3rem;
+    margin-left: -0.3rem;
+  }
+  .figma-dock-stepper.visibile {
+    max-width: 9.5rem;
+    margin-left: 0;
   }
   .figma-topbar {
     font-size: 0.65rem;

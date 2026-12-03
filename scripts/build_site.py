@@ -369,7 +369,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="apple-touch-icon" href="__P__apple-touch-icon.png">
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.17">
+<link rel="stylesheet" href="__P__css/style.css?v=5.18">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -556,7 +556,11 @@ __BODY__
             document.body.classList.remove('hero-trans-dark', 'hero-trans-light');
           }
           var tc = document.querySelector('meta[name="theme-color"]');
-          if (tc) tc.setAttribute('content', isDarkDom ? '#000000' : '#f5f5f5');
+          if (tc) {
+            var hx = c.toString(16);
+            if (hx.length < 2) hx = '0' + hx;
+            tc.setAttribute('content', '#' + hx + hx + hx);
+          }
           lastHdrChannel = c;
         }
 
@@ -585,6 +589,14 @@ __BODY__
 
       renderHero(true);
       window.addEventListener('scroll', wake, { passive: true });
+      window.addEventListener('load', function() {
+        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
+        renderHero(true);
+      }, { passive: true });
+      window.addEventListener('pageshow', function() {
+        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
+        renderHero(true);
+      }, { passive: true });
       window.addEventListener('resize', function() {
         var curW = window.innerWidth || 0;
         // Ignora resize solo verticali su mobile (barra Safari/Chrome) per evitare scatti del video
@@ -884,6 +896,23 @@ __BODY__
         syncCounter(progress);
       }
 
+      function getActiveMobileIdx() {
+        if (!items.length) return 0;
+        var vh = window.innerHeight || 800;
+        var targetY = vh * 0.45;
+        var bestIdx = 0;
+        var bestDist = Infinity;
+        for (var i = 0; i < items.length; i++) {
+          var r = items[i].getBoundingClientRect();
+          var dist = Math.abs(r.top + r.height * 0.5 - targetY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
       function measure() {
         var showcaseRoot = container.closest('.progetto-showcase') || container;
         if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) {
@@ -898,7 +927,7 @@ __BODY__
           currentX = 0;
           targetX = 0;
           if (canvasGrid) canvasGrid.style.transform = '';
-          syncCounter(0);
+          syncCounter(window.innerWidth <= 704 ? (items.length > 1 ? getActiveMobileIdx() / (items.length - 1) : 0) : 0);
           updateAllFrameDims();
           return;
         }
@@ -951,12 +980,30 @@ __BODY__
       }
 
       function onScroll() {
-        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
+        if (items.length <= 1 || reducedMotion) return;
+        if (window.innerWidth <= 704) {
+          syncCounter(getActiveMobileIdx() / (items.length - 1));
+          return;
+        }
         if (!rafId) rafId = requestAnimationFrame(tick);
       }
 
       function jumpToFrame(delta) {
-        if (items.length <= 1 || window.innerWidth <= 704) return;
+        if (items.length <= 1) return;
+        if (window.innerWidth <= 704) {
+          var curMobileIdx = getActiveMobileIdx();
+          var nextMobileIdx = Math.min(items.length - 1, Math.max(0, curMobileIdx + delta));
+          var targetEl = items[nextMobileIdx];
+          if (targetEl) {
+            var rMob = targetEl.getBoundingClientRect();
+            var vhMob = window.innerHeight || 800;
+            var docY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            var destY = docY + rMob.top - Math.max(24, (vhMob - Math.min(rMob.height, vhMob * 0.72)) * 0.5);
+            window.scrollTo({ top: Math.max(0, Math.round(destY)), behavior: 'smooth' });
+            syncCounter(nextMobileIdx / (items.length - 1));
+          }
+          return;
+        }
         var rect = container.getBoundingClientRect();
         var curProgress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
         var curIdx = Math.round(curProgress * (items.length - 1));
@@ -969,7 +1016,7 @@ __BODY__
       var figmaDockStepper = figmaDock ? figmaDock.querySelector('#figmaDockStepper') : null;
       function updateStepperVis() {
         if (!figmaDockStepper) return;
-        if (items.length <= 1 || window.innerWidth <= 704) {
+        if (items.length <= 1) {
           figmaDockStepper.classList.remove('visibile');
           figmaDockStepper.setAttribute('aria-hidden', 'true');
           return;
@@ -1576,8 +1623,8 @@ for i, l in enumerate(lavori):
   </div>
 </section>""" if showcase_items else ''
 
-    zoom_dock_html = """<span class="figma-dock-sep" aria-hidden="true"></span>
-    <div class="figma-dock-group">
+    zoom_dock_html = """<span class="figma-dock-sep figma-dock-zoom-sep" aria-hidden="true"></span>
+    <div class="figma-dock-group figma-dock-zoom">
       <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
       <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
       <button type="button" data-zoom="+" aria-label="Zoom in">+</button>
