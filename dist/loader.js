@@ -24,10 +24,19 @@
     } catch (e) {}
   }
 
+  var skipOnce = false;
+  try {
+    skipOnce = (sessionStorage.getItem('fatpix_skip_loader_once') === '1');
+    if (skipOnce) sessionStorage.removeItem('fatpix_skip_loader_once');
+  } catch (e) {}
+
   var alreadyShown = sessionStorage.getItem('portfolio_loader_shown');
 
-  // Se è navigazione interna E non è un reload E è già stato mostrato in questa sessione: salta!
-  if (isInternalNav && alreadyShown && !isReload) {
+  // Se si arriva da Works o da navigazione interna (e non è un reload): salta il loader!
+  if (!isReload && (skipOnce || (isInternalNav && alreadyShown))) {
+    try {
+      sessionStorage.setItem('portfolio_loader_shown', '1');
+    } catch (e) {}
     el.remove();
     return;
   }

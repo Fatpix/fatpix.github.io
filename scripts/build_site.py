@@ -346,7 +346,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
     if back:
         menu_links = f'<a href="{home}">Back</a>'
     else:
-        menu_links = f'<a href="{home}"{cur_home}>Works</a>\n    <a href="{p}chi-sono/"{cur_about}>About me</a>'
+        menu_links = f'<a href="{home}" data-nav="works"{cur_home}>Works</a>\n    <a href="{p}chi-sono/"{cur_about}>About me</a>'
 
     extra_body = '<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>' if current == 'progetto' else ''
 
@@ -370,7 +370,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="preload" href="__P__fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.20">
+<link rel="stylesheet" href="__P__css/style.css?v=5.21">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -444,17 +444,21 @@ __BODY__
 <script>
 (function() {
   if (document.body.classList.contains('pagina-home')) {
-    // ── Scroll-driven Text-Clip Canvas Cutout Reveal ──
+    // ── Scroll-driven Text-Clip Mask Reveal ──
     (function() {
       var root = document.getElementById('textClipReveal');
       var mask = document.getElementById('textClipSticky');
-      var canvas = document.getElementById('textClipCanvas');
       var corpoEl = document.querySelector('.corpo-pagina');
-      if (!root || !mask || !canvas) return;
-      var ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!root || !mask) return;
 
-      var rawText = root.getAttribute('data-text') || 'PORTFOLIO';
+      var text = (root.getAttribute('data-text') || 'PORTFOLIO')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="260" viewBox="0 0 1400 260">' +
+        '<text x="50%" y="54%" dominant-baseline="central" text-anchor="middle" ' +
+        'font-family="Anton, Impact, sans-serif" font-weight="900" font-size="220" letter-spacing="1" text-rendering="geometricPrecision">' +
+        text + '</text></svg>';
+
+      var maskData = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
 
       function getInitialSize() {
         var w = window.innerWidth || document.documentElement.clientWidth || 1000;
@@ -467,38 +471,15 @@ __BODY__
       var easing = 0.22;
       var exitThreshold = 0.46;
       var lastW = window.innerWidth || 0;
-      var cw = 0;
-      var ch = 0;
-      var dpr = 1;
-      var heroDistance = 1;
-      var fontReady = !!(document.fonts && document.fonts.check && document.fonts.check('400 100px Anton'));
+      var heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
       var lastHdrChannel = null;
       var lastDarkDom = null;
       var lastTransMode = null;
-      var lastCanvasKey = null;
-      var lastHidden = null;
+      var lastMaskImg = null;
+      var lastMaskSize = null;
       var lastHudHidden = null;
       var rafId = null;
       var hHud = root.querySelector('.pixel-player-hud');
-
-      function measureHero(forceCanvas) {
-        var nextCw = mask.clientWidth || window.innerWidth || 1000;
-        var nextCh = mask.clientHeight || window.innerHeight || 800;
-        var nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-        var pxW = Math.max(1, Math.round(nextCw * nextDpr));
-        var pxH = Math.max(1, Math.round(nextCh * nextDpr));
-        if (forceCanvas || canvas.width !== pxW || canvas.height !== pxH) {
-          canvas.width = pxW;
-          canvas.height = pxH;
-          cw = nextCw;
-          ch = nextCh;
-          dpr = nextDpr;
-          lastCanvasKey = null;
-        }
-        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
-      }
-
-      measureHero(true);
 
       function rawProgress() {
         var rect = root.getBoundingClientRect();
@@ -520,16 +501,19 @@ __BODY__
         var rRect = root.getBoundingClientRect();
 
         if (eased >= exitThreshold) {
-          if (lastHidden !== true) {
-            canvas.style.display = 'none';
-            lastHidden = true;
-            lastCanvasKey = null;
+          if (lastMaskImg !== 'none') {
+            mask.style.webkitMaskImage = 'none';
+            mask.style.maskImage = 'none';
+            lastMaskImg = 'none';
+            lastMaskSize = null;
           }
           curAlpha = 1;
         } else {
           var t = Math.min(1, Math.max(0, eased / exitThreshold));
           var scaleCurve = Math.pow(t, 2.8);
-          var scaleFactor = 1 + (targetScale / base) * scaleCurve;
+          var size = (base + targetScale * scaleCurve) * 100;
+          var sStr = size.toFixed(2) + '% auto, 100% 100%';
+
           var alpha = 0;
           if (t > 0.25) {
             var aT = (t - 0.25) / (1 - 0.25);
@@ -537,44 +521,21 @@ __BODY__
           }
           curAlpha = alpha;
 
-          if (lastHidden !== false) {
-            canvas.style.display = 'block';
-            lastHidden = false;
+          var combinedMask = maskData + ', linear-gradient(rgba(0,0,0,' + alpha.toFixed(3) + '), rgba(0,0,0,' + alpha.toFixed(3) + '))';
+          if (combinedMask !== lastMaskImg) {
+            mask.style.webkitMaskImage = combinedMask;
+            mask.style.maskImage = combinedMask;
+            lastMaskImg = combinedMask;
+          }
+          if (sStr !== lastMaskSize) {
+            mask.style.webkitMaskSize = sStr;
+            mask.style.maskSize = sStr;
+            lastMaskSize = sStr;
           }
         }
 
         var mix = (rRect.bottom <= 56) ? 1 : curAlpha;
         var c = Math.round(245 * mix);
-
-        if (!lastHidden) {
-          var drawKey = fontReady
-            ? (scaleFactor.toFixed(4) + '|' + alpha.toFixed(4) + '|' + c + '|' + cw + 'x' + ch)
-            : ('wait|' + c + '|' + cw + 'x' + ch);
-          if (force || drawKey !== lastCanvasKey) {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, cw, ch);
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.fillStyle = 'rgba(' + c + ',' + c + ',' + c + ',' + (1 - alpha).toFixed(4) + ')';
-            ctx.fillRect(0, 0, cw, ch);
-            if (fontReady) {
-              var unitScale = (cw * base) / 1400;
-              var totalScale = unitScale * scaleFactor;
-              ctx.globalCompositeOperation = 'destination-out';
-              ctx.save();
-              ctx.translate(cw * 0.5, ch * 0.5);
-              ctx.scale(totalScale, totalScale);
-              ctx.fillStyle = '#000000';
-              ctx.font = '400 220px Anton, Impact, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-              ctx.fillText(rawText, 0, 260 * 0.04);
-              ctx.restore();
-            }
-            lastCanvasKey = drawKey;
-          }
-        }
-
         if (c !== lastHdrChannel) {
           var rgbTriplet = c + ', ' + c + ', ' + c;
           var rgbStr = 'rgb(' + rgbTriplet + ')';
@@ -584,6 +545,8 @@ __BODY__
           document.documentElement.style.backgroundColor = rgbStr;
           document.body.style.backgroundColor = rgbStr;
           if (corpoEl) corpoEl.style.backgroundColor = rgbStr;
+          mask.style.backgroundColor = rgbStr;
+          root.style.backgroundColor = rgbStr;
           if (isDarkDom !== lastDarkDom) {
             document.body.classList.toggle('hero-under-header', isDarkDom);
             document.documentElement.style.colorScheme = isDarkDom ? 'dark' : 'light';
@@ -623,20 +586,6 @@ __BODY__
       }
 
       renderHero(true);
-      if (!fontReady && document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function() {
-          fontReady = true;
-          lastCanvasKey = null;
-          renderHero(true);
-        });
-      }
-      setTimeout(function() {
-        if (!fontReady) {
-          fontReady = true;
-          lastCanvasKey = null;
-          renderHero(true);
-        }
-      }, 600);
       window.addEventListener('scroll', wake, { passive: true });
       window.addEventListener('load', function() {
         heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
@@ -652,7 +601,8 @@ __BODY__
         if (curW === lastW && curW <= 704) return;
         lastW = curW;
         base = getInitialSize();
-        measureHero(false);
+        heroDistance = Math.max(1, root.offsetHeight - mask.offsetHeight);
+        lastMaskSize = null;
         renderHero(true);
       }, { passive: true });
     })();
@@ -744,16 +694,22 @@ __BODY__
     }
   }
 
+  var worksLink = document.querySelector('.menu-voci a[data-nav="works"]');
+  if (worksLink) {
+    worksLink.addEventListener('click', function() {
+      try {
+        sessionStorage.setItem('fatpix_skip_loader_once', '1');
+        sessionStorage.setItem('portfolio_loader_shown', '1');
+      } catch (e) {}
+    });
+  }
+
   var el = document.querySelector('.menu-nome');
   if (el) {
-    var timer;
     el.addEventListener('click', function() {
       el.classList.add('mostra-alias');
-      clearTimeout(timer);
-      timer = setTimeout(function() {
-        el.classList.remove('mostra-alias');
-        el.blur();
-      }, 1500);
+      try { sessionStorage.removeItem('fatpix_skip_loader_once'); } catch (e) {}
+      window.location.reload();
     });
   }
 
@@ -1487,7 +1443,6 @@ hero_reveal_html = f"""<div class="text-clip-reveal-root" id="textClipReveal" da
     <video class="text-clip-video" autoplay muted loop playsinline preload="auto"{poster_attr}>
       <source src="{esc(video_hero)}" type="video/mp4">
     </video>
-    <canvas class="text-clip-canvas" id="textClipCanvas" aria-hidden="true"></canvas>
   </div>
 </div>"""
 
@@ -1502,12 +1457,12 @@ home_body = f"""<div class="landing-titolo-wrap">
 with open(f'{OUT}/index.html', 'w', encoding='utf-8') as f:
     f.write(page(depth=0, current='home', desc=site.get('descrizione', ''), body=home_body, hero_html=hero_reveal_html))
 
-anti_flicker = "<script>try{var r=false,n=performance.getEntriesByType('navigation')[0];if(n)r=(n.type==='reload');else if(performance.navigation)r=(performance.navigation.type===1);if(document.referrer&&new URL(document.referrer).origin===window.location.origin&&sessionStorage.getItem('portfolio_loader_shown')&&!r){document.documentElement.classList.add('skip-loader');}}catch(e){}</script>"
+anti_flicker = "<script>try{var r=false,n=performance.getEntriesByType('navigation')[0];if(n)r=(n.type==='reload');else if(performance.navigation)r=(performance.navigation.type===1);if(!r&&(sessionStorage.getItem('fatpix_skip_loader_once')==='1'||(document.referrer&&new URL(document.referrer).origin===window.location.origin&&sessionStorage.getItem('portfolio_loader_shown')))){document.documentElement.classList.add('skip-loader');}}catch(e){}</script>"
 loader_div = '<div id="loader" aria-hidden="true"><div class="loader-inner"><div class="loader-log" id="loaderLog"></div><div class="loader-barra"><div class="loader-fill" id="loaderFill"></div></div><p class="loader-pct" id="loaderPct">0%</p></div></div>'
 with open(f'{OUT}/index.html', 'r', encoding='utf-8') as f:
     home_html = f.read()
 
-home_html = home_html.replace('class="pagina-home hero-under-header">', 'class="pagina-home hero-under-header">' + anti_flicker + loader_div).replace('</body>', '<script src="loader.js?v=3.2"></script></body>')
+home_html = home_html.replace('class="pagina-home hero-under-header">', 'class="pagina-home hero-under-header">' + anti_flicker + loader_div).replace('</body>', '<script src="loader.js?v=3.3"></script></body>')
 with open(f'{OUT}/index.html', 'w', encoding='utf-8') as f:
     f.write(home_html)
 
