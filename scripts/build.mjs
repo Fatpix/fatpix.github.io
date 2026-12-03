@@ -392,7 +392,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '' })
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.15">
+<link rel="stylesheet" href="${p}css/style.css?v=5.16">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -1516,7 +1516,7 @@ lavori.forEach((l, i) => {
     ${frameHandles}
   </div>
 </section>` : '';
-  const phone3dScripts = isPhone3d ? `\n<script src="../../three.min.js"></script>\n<script src="../../phone-showcase-3d.js?v=1.4"></script>` : '';
+  const phone3dScripts = isPhone3d ? `\n<script src="../../three.min.js"></script>\n<script src="../../phone-showcase-3d.js?v=1.5"></script>` : '';
 
   const totalCountPad = String(showcaseItems.length).padStart(2, '0');
   const showcaseHtml = showcaseItems.length ? `<section class="progetto-showcase" aria-label="Galleria del progetto">

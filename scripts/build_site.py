@@ -369,7 +369,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="apple-touch-icon" href="__P__apple-touch-icon.png">
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.15">
+<link rel="stylesheet" href="__P__css/style.css?v=5.16">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -1553,7 +1553,7 @@ for i, l in enumerate(lavori):
     {frame_handles}
   </div>
 </section>""" if is_phone_3d else ''
-    phone_3d_scripts = '\n<script src="../../three.min.js"></script>\n<script src="../../phone-showcase-3d.js?v=1.4"></script>' if is_phone_3d else ''
+    phone_3d_scripts = '\n<script src="../../three.min.js"></script>\n<script src="../../phone-showcase-3d.js?v=1.5"></script>' if is_phone_3d else ''
 
     total_pad = f"{len(showcase_items):02d}"
     showcase_html = f"""<section class="progetto-showcase" aria-label="Galleria del progetto">

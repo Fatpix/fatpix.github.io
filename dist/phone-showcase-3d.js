@@ -499,6 +499,20 @@
     var start = { px: 0, py: 0, x: 0, y: 0 };
     var offset = { x: 0, y: 0 };
     var grabOffset = null;
+    var mob = {
+      dragging: false,
+      prevX: 0,
+      prevY: 0,
+      velY: 0.008,
+      velX: 0,
+      rotY: -0.45,
+      rotX: 0.06,
+      autoSpeed: 0.008
+    };
+
+    function isMobileMode() {
+      return window.innerWidth <= 704;
+    }
 
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -523,9 +537,16 @@
     scene.add(rig.group);
 
     function resize() {
-      var scrollerH = scroller.clientHeight || 500;
+      var scrollerH = scroller.clientHeight || (isMobileMode() ? 440 : 500);
       if (stage) stage.style.height = scrollerH + 'px';
-      if (runway) runway.style.height = ((TURNS + 1) * scrollerH) + 'px';
+      if (runway) {
+        if (isMobileMode()) {
+          runway.style.height = scrollerH + 'px';
+          scroller.scrollTop = 0;
+        } else {
+          runway.style.height = ((TURNS + 1) * scrollerH) + 'px';
+        }
+      }
       var w = orb.clientWidth || 320;
       var h = orb.clientHeight || 320;
       camera.aspect = w / h;
@@ -584,16 +605,40 @@
 
     orb.addEventListener('pointerdown', function (e) {
       orb.setPointerCapture(e.pointerId);
+      if (isMobileMode()) {
+        mob.dragging = true;
+        mob.prevX = e.clientX;
+        mob.prevY = e.clientY;
+        mob.velX = 0;
+        mob.velY = 0;
+        return;
+      }
       drag.active = true;
       start = { px: e.clientX, py: e.clientY, x: drag.x, y: drag.y };
     });
     orb.addEventListener('pointermove', function (e) {
+      if (isMobileMode()) {
+        if (!mob.dragging) return;
+        var dx = e.clientX - mob.prevX;
+        var dy = e.clientY - mob.prevY;
+        mob.rotY += dx * 0.0085;
+        mob.rotX = THREE.MathUtils.clamp(mob.rotX + dy * 0.005, -0.6, 0.6);
+        mob.velY = dx * 0.0028;
+        mob.velX = dy * 0.0018;
+        mob.prevX = e.clientX;
+        mob.prevY = e.clientY;
+        return;
+      }
       if (!drag.active) return;
       drag.x = start.x + (e.clientX - start.px) * 0.01;
       drag.y = THREE.MathUtils.clamp(start.y + (e.clientY - start.py) * 0.006, -0.6, 0.6);
     });
-    function releaseDrag() {
+    function releaseDrag(e) {
+      mob.dragging = false;
       drag = { active: false, x: 0, y: 0 };
+      if (e && e.pointerId !== undefined) {
+        try { orb.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
     }
     orb.addEventListener('pointerup', releaseDrag);
     orb.addEventListener('pointercancel', releaseDrag);
@@ -627,6 +672,41 @@
       if (!isVisible) return;
       var dt = Math.min(clock.getDelta(), 0.05);
       var elapsed = clock.elapsedTime;
+
+      if (isMobileMode()) {
+        var dtScale = (dt * 60) || 1;
+        if (!mob.dragging) {
+          mob.velY += (mob.autoSpeed - mob.velY) * Math.min(1, 0.04 * dtScale);
+          mob.velX *= Math.pow(0.88, dtScale);
+          mob.rotY += mob.velY * dtScale;
+          mob.rotX = THREE.MathUtils.clamp(mob.rotX + mob.velX * dtScale, -0.6, 0.6);
+        }
+        rig.group.rotation.y = mob.rotY;
+        rig.group.rotation.x = mob.rotX;
+        rig.group.scale.set(1, 1, 1);
+        rig.group.position.y = Math.sin(elapsed * 0.8) * 0.012;
+
+        var normTurns = (((mob.rotY + 0.45) / (Math.PI * 2)) % TURNS + TURNS) % TURNS;
+        var mobP = normTurns / TURNS;
+        var mi = Math.min(TURNS - 1, Math.floor(normTurns));
+        var mfrac = normTurns - mi;
+        stage.style.setProperty('--p', mobP.toFixed(4));
+        tint.copy(FINISH_COLORS[mi]).lerp(FINISH_COLORS[mi + 1], mfrac);
+        for (var mk = 0; mk < rig.finishMats.length; mk++) {
+          rig.finishMats[mk].color.copy(tint);
+        }
+        if (finishSwatch && finishLabel) {
+          var mobIdx = Math.min(FINISHES.length - 1, Math.round(normTurns));
+          finishSwatch.style.backgroundColor = '#' + tint.getHexString();
+          finishLabel.textContent = FINISH_NAMES[mobIdx] + ' · ' + Math.round(normTurns * 360) + '°';
+        }
+        if (dimBadge && orb.clientWidth > 0) {
+          dimBadge.textContent = Math.round(mount.offsetWidth) + ' × ' + Math.round(mount.offsetHeight);
+        }
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
       var follow = drag.active ? 12 : 4;
       offset.x = THREE.MathUtils.damp(offset.x, drag.x, follow, dt);

@@ -1514,7 +1514,17 @@ body.pagina-progetto.figma-dark .phone-3d-track {
 
 @media (max-width: 44rem) {
   .phone-3d-stage-box {
-    height: 480px;
+    height: 440px;
+  }
+  .phone-3d-scroller {
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .phone-3d-runway {
+    height: 100% !important;
+  }
+  .phone-3d-track-hit {
+    display: none;
   }
 }
 
