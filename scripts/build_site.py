@@ -331,7 +331,7 @@ page_loader_html = """<div id="pageLoader" class="page-loader" aria-hidden="true
   </div>
 </div>"""
 
-def page(depth=0, title='', desc='', current='', body='', root=False, back=False, hero_html=''):
+def page(depth=0, title='', desc='', current='', body='', root=False, back=False, hero_html='', tail_html=''):
     p = '/' if root else '../' * depth
     home = p if p else './'
     full = f"{title} | {site['nome']}" if title else f"{site['nome']} | {site['ruolo']}"
@@ -370,7 +370,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="preload" href="__P__fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.21">
+<link rel="stylesheet" href="__P__css/style.css?v=5.22">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -441,6 +441,7 @@ __BODY__
 </footer>
 <div class="bottom-safe-grad" aria-hidden="true"></div>
 <div class="bottom-safe-cap" aria-hidden="true"></div>
+__TAIL_HTML__
 <script>
 (function() {
   if (document.body.classList.contains('pagina-home')) {
@@ -823,11 +824,8 @@ __BODY__
 
   // ── Figma Workspace & Horizontal sticky scroll per galleria progetti ──
   var hContainers = document.querySelectorAll('[data-showcase-horizontal]');
-  var figmaZoomLevels = [0.75, 0.85, 1.0, 1.15];
-  var figmaZoomIdx = 2;
   var figmaDock = document.getElementById('figmaDock');
   var figmaSelLabel = document.getElementById('figmaSelLabel');
-  var figmaZoomStat = document.getElementById('figmaZoomStat');
   var figmaFrameCounter = document.getElementById('figmaFrameCounter');
   var figmaSectionCounter = document.getElementById('figmaSectionCounter');
 
@@ -916,14 +914,57 @@ __BODY__
         return bestIdx;
       }
 
+      function getMediaAspect(mediaEl) {
+        if (!mediaEl) return 1.6;
+        if (mediaEl.classList.contains('fmt-banner')) return 18 / 9;
+        if (mediaEl.classList.contains('fmt-panoramico')) return 16 / 9;
+        if (mediaEl.classList.contains('fmt-orizzontale')) return 16 / 10;
+        if (mediaEl.classList.contains('fmt-quadrato')) return 1;
+        if (mediaEl.classList.contains('fmt-verticale')) return 4 / 5;
+        if (mediaEl.classList.contains('fmt-mobile')) return 9 / 16;
+        var img = mediaEl.querySelector('img');
+        if (img) {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) return img.naturalWidth / img.naturalHeight;
+          if (!img.complete && !img.dataset.showcaseObserved) {
+            img.dataset.showcaseObserved = '1';
+            img.addEventListener('load', measure, { once: true });
+          }
+        }
+        var vid = mediaEl.querySelector('video');
+        if (vid && vid.videoWidth > 0 && vid.videoHeight > 0) return vid.videoWidth / vid.videoHeight;
+        return 1.6;
+      }
+
       function measure() {
         var showcaseRoot = container.closest('.progetto-showcase') || container;
-        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) {
+        var isMobileStack = window.innerWidth <= 704;
+        if (isMobileStack) {
+          showcaseRoot.style.removeProperty('--showcase-h');
+          items.forEach(function(item) {
+            var mEl = item.querySelector('.showcase-h-media');
+            if (mEl) mEl.style.height = '';
+          });
+        } else {
+          var stickyW = sticky.clientWidth || window.innerWidth;
+          var vh = window.innerHeight || 900;
+          var maxFrameH = Math.max(260, vh - 170);
+          var maxFrameW = Math.max(280, Math.floor(stickyW * 0.96));
+          showcaseRoot.style.setProperty('--showcase-h', maxFrameH + 'px');
+          items.forEach(function(item) {
+            var mEl = item.querySelector('.showcase-h-media');
+            if (!mEl) return;
+            var aspect = getMediaAspect(mEl);
+            var h = Math.max(200, Math.round(Math.min(maxFrameH, maxFrameW / aspect)));
+            mEl.style.height = h + 'px';
+          });
+        }
+
+        if (isMobileStack || items.length <= 1 || reducedMotion) {
           if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = null;
           }
-          showcaseRoot.style.removeProperty('--showcase-h');
+          if (isMobileStack) showcaseRoot.style.removeProperty('--showcase-h');
           container.style.height = '';
           sticky.style.top = '';
           track.style.transform = '';
@@ -935,25 +976,14 @@ __BODY__
           return;
         }
 
-        var zoomScale = figmaZoomLevels[figmaZoomIdx] || 1;
-        var stickyW = sticky.clientWidth || window.innerWidth;
-        var heroEl = document.querySelector('.progetto-hero-media');
-        var fallbackW = Math.min(stickyW * 0.62, Math.max(520, window.innerWidth * 0.52));
-        var horizW = (heroEl && heroEl.offsetWidth > 0) ? heroEl.offsetWidth : fallbackW;
-        var rawBaseH = Math.max(horizW / 1.6, Math.min(window.innerHeight * 0.58, 540));
-        // Evita che su tablet verticali (es. 768x1024) una card 16:10 superi la larghezza utile di stickyW
-        var maxFitH = Math.max(240, (stickyW * 0.92) / 1.6);
-        var baseH = Math.min(rawBaseH, maxFitH);
-        var targetH = Math.round(baseH * zoomScale);
-        showcaseRoot.style.setProperty('--showcase-h', targetH + 'px');
-
+        var stickyWRun = sticky.clientWidth || window.innerWidth;
         var firstItem = items[0];
         var lastItem = items[items.length - 1];
         var stickyH = sticky.offsetHeight || 400;
-        stickyTop = Math.max(76, Math.round((window.innerHeight - stickyH) / 2));
+        stickyTop = Math.max(68, Math.round((window.innerHeight - stickyH) / 2));
         sticky.style.top = stickyTop + 'px';
         posStart = 0;
-        posEnd = Math.min(0, stickyW - lastItem.offsetWidth - lastItem.offsetLeft);
+        posEnd = Math.min(0, stickyWRun - lastItem.offsetWidth - lastItem.offsetLeft);
         var totalDistance = Math.abs(posEnd - posStart);
         var travelRunway = Math.max(totalDistance * 0.9, 240);
         container.style.height = Math.round(stickyH + travelRunway) + 'px';
@@ -1047,19 +1077,6 @@ __BODY__
         figmaDock.querySelectorAll('[data-step]').forEach(function(btn) {
           btn.addEventListener('click', function() {
             jumpToFrame(parseInt(btn.getAttribute('data-step'), 10) || 0);
-          });
-        });
-        figmaDock.querySelectorAll('[data-zoom]').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            var act = btn.getAttribute('data-zoom');
-            if (act === '-') figmaZoomIdx = Math.max(0, figmaZoomIdx - 1);
-            else if (act === '+') figmaZoomIdx = Math.min(figmaZoomLevels.length - 1, figmaZoomIdx + 1);
-            else figmaZoomIdx = 2;
-            var pct = Math.round((figmaZoomLevels[figmaZoomIdx] || 1) * 100) + '%';
-            var valBtn = figmaDock.querySelector('[data-zoom="reset"]');
-            if (valBtn) valBtn.textContent = pct;
-            if (figmaZoomStat) figmaZoomStat.textContent = pct;
-            measure();
           });
         });
 
@@ -1356,6 +1373,7 @@ __BODY__
         .replace('__BODY__', body)
         .replace('__FOOTER_TITOLO__', esc(site.get('footer_titolo', '')))
         .replace('__CONTATTI__', contatti)
+        .replace('__TAIL_HTML__', tail_html)
     )
 
 def write(path_str, html):
@@ -1625,12 +1643,6 @@ for i, l in enumerate(lavori):
   </div>
 </section>""" if showcase_items else ''
 
-    zoom_dock_html = """<span class="figma-dock-sep figma-dock-zoom-sep" aria-hidden="true"></span>
-    <div class="figma-dock-group figma-dock-zoom">
-      <button type="button" data-zoom="-" aria-label="Zoom out">-</button>
-      <button type="button" data-zoom="reset" title="Reset zoom 100%">100%</button>
-      <button type="button" data-zoom="+" aria-label="Zoom in">+</button>
-    </div>""" if showcase_items else ''
     stepper_html = f"""<div class="figma-dock-stepper" id="figmaDockStepper" aria-hidden="true">
       <span class="figma-dock-sep" aria-hidden="true"></span>
       <div class="figma-dock-group">
@@ -1644,7 +1656,6 @@ for i, l in enumerate(lavori):
     <div class="figma-dock-group">
       <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
     </div>
-    {zoom_dock_html}
     {stepper_html}
   </div>
   <div class="figma-dock-theme">
@@ -1666,8 +1677,6 @@ for i, l in enumerate(lavori):
     <span id="figmaSelLabel">Frame: Hero</span>
     <span class="figma-sep" aria-hidden="true">·</span>
     <span>Grid: 28px</span>
-    <span class="figma-sep" aria-hidden="true">·</span>
-    <span id="figmaZoomStat">100%</span>
   </div>
 </div>
 
@@ -1676,7 +1685,7 @@ for i, l in enumerate(lavori):
     {hero_html}
     <aside class="figma-inspector-panel">
       <div class="figma-inspector-head" aria-hidden="true">
-        <span class="figma-inspector-tabs"><span class="figma-tab attivo">Design</span><span class="figma-tab">Specs</span></span>
+        <span class="figma-inspector-tabs"><span class="figma-tab attivo">Design</span><span class="figma-tab figma-tab-specs">Specs</span></span>
         <span>{esc(m.get('anno', 'LIVE'))}</span>
       </div>
       <dl class="meta progetto-meta">
@@ -1700,9 +1709,8 @@ for i, l in enumerate(lavori):
 {showcase_html}
 
 {nav_html}
-{dock_html}
 </article>{phone_3d_scripts}"""
-    write(f"lavori/{l['slug']}", page(depth=2, current='progetto', title=m.get('titolo', ''), desc=l['body'].split('\n')[0], back=True, body=detail_body))
+    write(f"lavori/{l['slug']}", page(depth=2, current='progetto', title=m.get('titolo', ''), desc=l['body'].split('\n')[0], back=True, body=detail_body, tail_html=dock_html))
 
 # Chi sono
 about = parse(f'{C}/chi-sono/chi-sono.md')

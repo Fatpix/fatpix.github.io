@@ -835,6 +835,13 @@ body.figma-no-grid .figma-handle {
   color: #888888;
 }
 
+.figma-inspector-tabs .figma-tab:nth-child(2),
+.figma-tab-specs {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
 .figma-tab.attivo {
   color: #111111;
   font-weight: 600;
@@ -913,7 +920,7 @@ body.pagina-progetto.figma-dark .figma-section-bar strong {
   bottom: 1.25rem;
   left: 50%;
   transform: translate3d(-50%, 0, 0);
-  z-index: 95;
+  z-index: 98;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1305,6 +1312,10 @@ body.pagina-progetto.figma-dark .progetto-meta .progetto-meta-year dd {
   align-items: start;
 }
 
+.progetto-intro-griglia > .progetto-concept-media + .figma-note {
+  margin-top: calc(0.75rem * 1.25 + 0.45rem);
+}
+
 .progetto-concept-media img,
 .progetto-concept-media video {
   width: 100%;
@@ -1501,7 +1512,7 @@ body.pagina-progetto.figma-dark .phone-3d-track {
 }
 
 .progetto-showcase {
-  --showcase-h: clamp(24rem, 56vh, 34rem);
+  --showcase-h: clamp(24rem, 76vh, 52rem);
   --showcase-gap: clamp(1.5rem, 2.8vw, 2.5rem);
   display: block;
   overflow: visible;
@@ -1624,55 +1635,45 @@ body.pagina-progetto.figma-dark .phone-3d-track {
 }
 
 @media (max-width: 44rem) {
-  .figma-section-hint,
-  .figma-dock-zoom-sep,
-  .figma-dock-zoom {
+  .figma-section-hint {
     display: none !important;
   }
   .figma-dock {
-    bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
-    gap: 0.4rem;
+    bottom: calc(2.45rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.45rem;
     max-width: calc(100vw - 1.25rem);
-    font-size: 0.7rem;
+    font-size: 0.8rem;
   }
   .figma-dock-main {
-    padding: 0.28rem 0.42rem;
-    gap: 0.3rem;
+    padding: 0.38rem 0.56rem;
+    gap: 0.38rem;
   }
   .figma-dock-theme {
-    padding: 0.28rem 0.34rem;
+    padding: 0.38rem 0.46rem;
   }
   .figma-dock button {
-    padding: 0.24rem 0.38rem;
-    font-size: 0.7rem;
-    gap: 0.25rem;
-  }
-  .figma-dock button.figma-theme-btn {
-    padding: 0.2rem 0.34rem;
+    padding: 0.34rem 0.5rem;
+    font-size: 0.8rem;
     gap: 0.32rem;
   }
+  .figma-dock button.figma-theme-btn {
+    padding: 0.28rem 0.42rem;
+    gap: 0.38rem;
+  }
   .figma-theme-text {
-    min-width: 1.85rem;
-    font-size: 0.7rem;
-  }
-  .figma-theme-track {
-    width: 28px;
-    height: 16px;
-  }
-  .figma-theme-knob {
-    width: 12px;
-    height: 12px;
+    min-width: 2.15rem;
+    font-size: 0.78rem;
   }
   .figma-frame-counter {
-    min-width: 2.7rem;
-    font-size: 0.68rem;
+    min-width: 3.1rem;
+    font-size: 0.76rem;
   }
   .figma-dock-stepper {
-    gap: 0.3rem;
-    margin-left: -0.3rem;
+    gap: 0.38rem;
+    margin-left: -0.38rem;
   }
   .figma-dock-stepper.visibile {
-    max-width: 9.5rem;
+    max-width: 11rem;
     margin-left: 0;
   }
   .figma-topbar {
@@ -1753,6 +1754,9 @@ body.pagina-progetto.figma-dark .phone-3d-track {
   .progetto-intro-griglia {
     grid-template-columns: 1fr;
     gap: var(--spazio-l);
+  }
+  .progetto-intro-griglia > .progetto-concept-media + .figma-note {
+    margin-top: 0;
   }
   .showcase-grid-2 {
     grid-template-columns: 1fr;
