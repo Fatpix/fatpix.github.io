@@ -393,7 +393,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="preload" href="${p}fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.22">
+<link rel="stylesheet" href="${p}css/style.css?v=5.23">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -899,29 +899,44 @@ ${tail_html}
       var scrollable = 1;
       var currentX = 0;
       var targetX = 0;
-      var rafId = null;
+      var containerTopDoc = 0;
+      var containerHCache = 0;
+      var vhCache = window.innerHeight || 900;
+      var trackWCache = 0;
+      var trackHCache = 0;
+      var lastCounterIdx = -1;
+      var lastInShowcase = null;
       var canvasGrid = document.getElementById('figmaCanvasGrid');
 
       function syncCanvasBg() {
         if (!canvasGrid) return;
         // Parallasse concorde sul piano canvas: lo sfondo segue il senso delle card (wrap GPU modulo 28px)
+        var dpr = window.devicePixelRatio || 1;
         var bgX = (currentX - posStart) * 0.45;
-        var wrapX = ((bgX % 28) + 28) % 28 - 28;
-        canvasGrid.style.transform = 'translate3d(' + wrapX.toFixed(3) + 'px, 0, 0)';
+        var wrapX = Math.round((((bgX % 28) + 28) % 28 - 28) * dpr) / dpr;
+        canvasGrid.style.transform = 'translate3d(' + wrapX + 'px, 0, 0)';
       }
 
       function syncCounter(progress) {
         var total = items.length;
         var activeIdx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+        if (activeIdx === lastCounterIdx) return;
+        lastCounterIdx = activeIdx;
         var text = String(activeIdx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
         if (figmaFrameCounter) figmaFrameCounter.textContent = text;
         if (figmaSectionCounter) figmaSectionCounter.textContent = text;
       }
 
-      function updateTarget() {
-        var rect = container.getBoundingClientRect();
-        var progress = Math.min(Math.max((stickyTop - rect.top) / scrollable, 0), 1);
+      function applyScrollPos() {
+        var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var rectTop = containerTopDoc - scY;
+        var progress = Math.min(Math.max((stickyTop - rectTop) / scrollable, 0), 1);
         targetX = posStart + progress * (posEnd - posStart);
+        currentX = targetX;
+        var dpr = window.devicePixelRatio || 1;
+        var snappedX = Math.round(currentX * dpr) / dpr;
+        track.style.transform = 'translate3d(' + snappedX + 'px, 0, 0)';
+        syncCanvasBg();
         syncCounter(progress);
       }
 
@@ -987,16 +1002,18 @@ ${tail_html}
         }
 
         if (isMobileStack || items.length <= 1 || reducedMotion) {
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
           if (isMobileStack) showcaseRoot.style.removeProperty('--showcase-h');
           container.style.height = '';
           sticky.style.top = '';
           track.style.transform = '';
           currentX = 0;
           targetX = 0;
+          vhCache = window.innerHeight || 900;
+          containerHCache = container.offsetHeight || 0;
+          containerTopDoc = container.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+          trackWCache = track.offsetWidth;
+          trackHCache = track.offsetHeight;
+          lastCounterIdx = -1;
           if (canvasGrid) canvasGrid.style.transform = '';
           syncCounter(items.length > 1 ? getActiveMobileIdx() / (items.length - 1) : 0);
           updateAllFrameDims();
@@ -1015,28 +1032,13 @@ ${tail_html}
         var travelRunway = Math.max(totalDistance * 0.9, 240);
         container.style.height = Math.round(stickyH + travelRunway) + 'px';
         scrollable = Math.max(1, container.offsetHeight - stickyH);
-        updateTarget();
-        currentX = targetX;
-        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
-        syncCanvasBg();
+        vhCache = window.innerHeight || 900;
+        containerHCache = container.offsetHeight || 0;
+        containerTopDoc = container.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+        trackWCache = track.offsetWidth;
+        trackHCache = track.offsetHeight;
+        applyScrollPos();
         updateAllFrameDims();
-      }
-
-      function tick() {
-        rafId = null;
-        if (window.innerWidth <= 704 || items.length <= 1 || reducedMotion) return;
-        updateTarget();
-        var diff = targetX - currentX;
-        if (Math.abs(diff) < 0.25) {
-          currentX = targetX;
-          track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
-          syncCanvasBg();
-          return;
-        }
-        currentX += diff * 0.22;
-        track.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0)';
-        syncCanvasBg();
-        rafId = requestAnimationFrame(tick);
       }
 
       function onScroll() {
@@ -1045,7 +1047,7 @@ ${tail_html}
           syncCounter(getActiveMobileIdx() / (items.length - 1));
           return;
         }
-        if (!rafId) rafId = requestAnimationFrame(tick);
+        applyScrollPos();
       }
 
       function jumpToFrame(delta) {
@@ -1072,27 +1074,43 @@ ${tail_html}
       function updateStepperVis() {
         if (!figmaDockStepper) return;
         if (items.length <= 1) {
-          figmaDockStepper.classList.remove('visibile');
-          figmaDockStepper.setAttribute('aria-hidden', 'true');
+          if (lastInShowcase !== false) {
+            lastInShowcase = false;
+            figmaDockStepper.classList.remove('visibile');
+            figmaDockStepper.setAttribute('aria-hidden', 'true');
+          }
           return;
         }
-        var r = container.getBoundingClientRect();
-        var vh = window.innerHeight || 900;
-        var inShowcase = r.top <= vh * 0.72 && r.bottom >= vh * 0.28;
-        figmaDockStepper.classList.toggle('visibile', inShowcase);
-        figmaDockStepper.setAttribute('aria-hidden', inShowcase ? 'false' : 'true');
+        var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var rTop = containerTopDoc - scY;
+        var rBottom = rTop + containerHCache;
+        var inShowcase = rTop <= vhCache * 0.72 && rBottom >= vhCache * 0.28;
+        if (inShowcase !== lastInShowcase) {
+          lastInShowcase = inShowcase;
+          figmaDockStepper.classList.toggle('visibile', inShowcase);
+          figmaDockStepper.setAttribute('aria-hidden', inShowcase ? 'false' : 'true');
+        }
       }
 
       measure();
       updateStepperVis();
       if (window.ResizeObserver) {
-        var ro = new ResizeObserver(function() { measure(); updateStepperVis(); });
+        var ro = new ResizeObserver(function() {
+          if (track.offsetWidth !== trackWCache || track.offsetHeight !== trackHCache) {
+            measure();
+            updateStepperVis();
+          }
+        });
         ro.observe(track);
       }
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('scroll', updateStepperVis, { passive: true });
-      window.addEventListener('resize', measure, { passive: true });
-      window.addEventListener('resize', updateStepperVis, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() { measure(); updateStepperVis(); });
+      }
+      window.addEventListener('scroll', function() {
+        onScroll();
+        updateStepperVis();
+      }, { passive: true });
+      window.addEventListener('resize', function() { measure(); updateStepperVis(); }, { passive: true });
       window.addEventListener('load', function() { measure(); updateStepperVis(); }, { passive: true });
 
       if (figmaDock) {
@@ -1156,21 +1174,37 @@ ${tail_html}
 
     var footerEl = document.querySelector('.footer');
     var seqEl = document.querySelector('.sequenza');
-    var updateDockVis = function() {
-      var docH = document.documentElement.scrollHeight;
-      var winH = window.innerHeight;
-      var scY = window.pageYOffset || document.documentElement.scrollTop;
-      var footH = footerEl ? footerEl.offsetHeight : 220;
-      var nearFooter = (scY + winH >= docH - footH * 0.45);
-      if (!nearFooter && seqEl) {
-        var sr = seqEl.getBoundingClientRect();
-        if (sr.top < winH - 90) nearFooter = true;
-      }
-      figmaDock.classList.toggle('nascosto', nearFooter);
+    var docHCache = 0;
+    var winHCache = window.innerHeight || 900;
+    var footHCache = 220;
+    var seqTopDocCache = Infinity;
+    var lastNearFooter = null;
+    var refreshDockMetrics = function() {
+      var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      docHCache = document.documentElement.scrollHeight;
+      winHCache = window.innerHeight || 900;
+      footHCache = footerEl ? footerEl.offsetHeight : 220;
+      seqTopDocCache = seqEl ? (seqEl.getBoundingClientRect().top + scY) : Infinity;
     };
-    window.addEventListener('scroll', updateDockVis, { passive: true });
-    window.addEventListener('resize', updateDockVis, { passive: true });
+    var updateDockVis = function() {
+      var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var nearFooter = (scY + winHCache >= docHCache - footHCache * 0.45);
+      if (!nearFooter && seqEl && (seqTopDocCache - scY < winHCache - 90)) {
+        nearFooter = true;
+      }
+      if (nearFooter !== lastNearFooter) {
+        lastNearFooter = nearFooter;
+        figmaDock.classList.toggle('nascosto', nearFooter);
+      }
+    };
+    refreshDockMetrics();
     updateDockVis();
+    window.addEventListener('scroll', updateDockVis, { passive: true });
+    window.addEventListener('resize', function() { refreshDockMetrics(); updateDockVis(); }, { passive: true });
+    window.addEventListener('load', function() { refreshDockMetrics(); updateDockVis(); }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function() { refreshDockMetrics(); updateDockVis(); });
+    }
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──

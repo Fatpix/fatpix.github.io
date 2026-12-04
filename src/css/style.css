@@ -632,6 +632,8 @@ body.pagina-progetto main#contenuto {
   background-size: 28px 28px;
   will-change: transform;
   transform: translate3d(0px, 0px, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 body.pagina-progetto.figma-dark .figma-canvas-grid {
   background-image: radial-gradient(rgba(255, 255, 255, 0.115) 1px, transparent 1px);
@@ -1549,6 +1551,8 @@ body.pagina-progetto.figma-dark .phone-3d-track {
   gap: var(--showcase-gap);
   width: max-content;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .showcase-h-item {
@@ -1558,6 +1562,11 @@ body.pagina-progetto.figma-dark .phone-3d-track {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style;
 }
 
 .showcase-h-media {
@@ -1700,6 +1709,9 @@ body.pagina-progetto.figma-dark .phone-3d-track {
   }
   .showcase-h-item {
     width: 100%;
+    transform: none;
+    -webkit-transform: none;
+    contain: none;
   }
   .showcase-h-media {
     width: 100%;
