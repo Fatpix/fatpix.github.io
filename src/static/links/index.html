@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fatpix — Links</title>
+  <meta name="description" content="Fatpix links: portfolio, LinkedIn, social e contatti.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-192.png" sizes="192x192" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tema-dark">
+  <div id="cursorBadge" class="cursor-badge" aria-hidden="true"></div>
+  <a class="salta" href="#linksGrid">Vai ai link</a>
+
+  <main id="contenuto" class="contenitore">
+    <!-- Apertura: sola Testa 3D -->
+    <section class="hero-3d" aria-label="Testa 3D Fatpix">
+      <div class="hero-3d-canvas" id="head3dContainer" role="img" aria-label="Testa 3D interattiva Fatpix">
+        <div class="hero-3d-loading" id="head3dLoading">[ LOADING 3D ]</div>
+      </div>
+    </section>
+
+    <!-- Lista link compatta nello stile del sito -->
+    <section class="links-sezione" aria-label="Link">
+      <ul id="linksGrid" class="griglia"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-riga">
+      <span class="footer-thx">THX</span>
+      <span class="linea linea-lunga" aria-hidden="true"></span>
+      <span class="footer-brand">FATPIX</span>
+    </div>
+  </footer>
+
+  <script src="../three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

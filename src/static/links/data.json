@@ -1,0 +1,53 @@
+{
+  "pageTitle": "Fatpix — Links",
+  "head3d": {
+    "enabled": true,
+    "autoSpeed": 0.004,
+    "topSpace": "clamp(3rem, 8vh, 4.5rem)",
+    "bottomSpace": "clamp(2.5rem, 7vh, 4rem)"
+  },
+  "links": [
+    {
+      "title": "Portfolio",
+      "url": "https://fatpix.github.io",
+      "featured": true,
+      "enabled": true,
+      "cursor": "OPEN SITE"
+    },
+    {
+      "title": "LinkedIn",
+      "url": "https://www.linkedin.com/in/filippo-arpe-a4b229312/",
+      "featured": false,
+      "enabled": true,
+      "cursor": "CONNECT"
+    },
+    {
+      "title": "Instagram",
+      "url": "https://www.instagram.com/fatpix.zip/",
+      "featured": false,
+      "enabled": true,
+      "cursor": "FOLLOW"
+    },
+    {
+      "title": "Behance",
+      "url": "https://www.behance.net/",
+      "featured": false,
+      "enabled": true,
+      "cursor": "VIEW"
+    },
+    {
+      "title": "Email",
+      "url": "mailto:filippoarpe@gmail.com",
+      "copyValue": "filippoarpe@gmail.com",
+      "featured": false,
+      "enabled": true,
+      "cursor": "LET'S TALK"
+    }
+  ],
+  "footer": {
+    "enabled": true,
+    "leftText": "THX",
+    "rightText": "FATPIX",
+    "showLine": true
+  }
+}
