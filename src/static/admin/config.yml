@@ -156,8 +156,11 @@ collections:
               - { name: "etichetta", label: "Nome Social", widget: "string" }
               - { name: "url", label: "URL Profilo", widget: "string" }
 
+  - name: "linktree"
+    label: "Linktree Instagram"
+    files:
       - name: "links"
-        label: "Linktree Instagram (/links/)"
+        label: "Link & Sezioni (/links/)"
         file: "src/static/links/data.json"
         format: "json"
         fields:
