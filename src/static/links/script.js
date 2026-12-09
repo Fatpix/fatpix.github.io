@@ -138,7 +138,44 @@ const DEFAULT_CONFIG = {
     });
   }
 
-  /* ── Testa 3D (moneta_testa.stl condivisa dal sito + Three.js) ── */
+  /* ── Testa 3D (mesh compatta .m3d.gz 790KB + fallback STL) ── */
+  function parseCompactM3D(buffer) {
+    var view = new DataView(buffer);
+    var vertCount = view.getUint32(0, true);
+    var triCount = view.getUint32(4, true);
+    var minX = view.getFloat32(8, true), maxX = view.getFloat32(12, true);
+    var minY = view.getFloat32(16, true), maxY = view.getFloat32(20, true);
+    var minZ = view.getFloat32(24, true), maxZ = view.getFloat32(28, true);
+    var sx = (maxX - minX) || 1, sy = (maxY - minY) || 1, sz = (maxZ - minZ) || 1;
+
+    var qv = new Uint16Array(buffer, 32, vertCount * 3);
+    var verts = new Float32Array(vertCount * 3);
+    for (var i = 0; i < vertCount; i++) {
+      var j = i * 3;
+      verts[j] = minX + (qv[j] / 65535) * sx;
+      verts[j + 1] = minY + (qv[j + 1] / 65535) * sy;
+      verts[j + 2] = minZ + (qv[j + 2] / 65535) * sz;
+    }
+
+    var idxOffset = 32 + vertCount * 6;
+    var triIdx = new Uint16Array(buffer, idxOffset, triCount * 3);
+    var positions = new Float32Array(triCount * 9);
+    for (var t = 0; t < triCount; t++) {
+      var ti = t * 3;
+      var pi = t * 9;
+      var a = triIdx[ti] * 3, b = triIdx[ti + 1] * 3, c = triIdx[ti + 2] * 3;
+      positions[pi] = verts[a];     positions[pi + 1] = verts[a + 1]; positions[pi + 2] = verts[a + 2];
+      positions[pi + 3] = verts[b]; positions[pi + 4] = verts[b + 1]; positions[pi + 5] = verts[b + 2];
+      positions[pi + 6] = verts[c]; positions[pi + 7] = verts[c + 1]; positions[pi + 8] = verts[c + 2];
+    }
+
+    var geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geom.center();
+    geom.computeVertexNormals();
+    return geom;
+  }
+
   function parseBinarySTL(buffer) {
     var reader = new DataView(buffer);
     var faces = reader.getUint32(80, true);
@@ -214,13 +251,30 @@ const DEFAULT_CONFIG = {
     var group = new THREE.Group();
     scene.add(group);
 
-    fetch('../chi-sono/moneta_testa.stl')
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.arrayBuffer();
-      })
-      .then(function (buffer) {
-        var geometry = parseBinarySTL(buffer);
+    function loadOptimizedHead() {
+      if (typeof DecompressionStream !== 'function') {
+        return fetch('../chi-sono/moneta_testa.stl').then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.arrayBuffer();
+        }).then(parseBinarySTL);
+      }
+      return fetch('moneta_testa.m3d.gz')
+        .then(function (res) {
+          if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+          var ds = new DecompressionStream('gzip');
+          return new Response(res.body.pipeThrough(ds)).arrayBuffer();
+        })
+        .then(parseCompactM3D)
+        .catch(function () {
+          return fetch('../chi-sono/moneta_testa.stl').then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.arrayBuffer();
+          }).then(parseBinarySTL);
+        });
+    }
+
+    loadOptimizedHead()
+      .then(function (geometry) {
         var material = new THREE.MeshStandardMaterial({
           color: 0xdedede,
           metalness: 0.88,
