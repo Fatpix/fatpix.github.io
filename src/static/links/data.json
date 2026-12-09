@@ -10,38 +10,42 @@
     {
       "title": "Portfolio",
       "url": "https://fatpix.github.io",
+      "cursor": "OPEN SITE",
+      "copyValue": "",
       "featured": true,
-      "enabled": true,
-      "cursor": "OPEN SITE"
+      "enabled": false
     },
     {
       "title": "LinkedIn",
       "url": "https://www.linkedin.com/in/filippo-arpe-a4b229312/",
+      "cursor": "CONNECT",
+      "copyValue": "",
       "featured": false,
-      "enabled": true,
-      "cursor": "CONNECT"
+      "enabled": true
     },
     {
       "title": "Instagram",
       "url": "https://www.instagram.com/fatpix.zip/",
+      "cursor": "FOLLOW",
+      "copyValue": "",
       "featured": false,
-      "enabled": true,
-      "cursor": "FOLLOW"
+      "enabled": true
     },
     {
       "title": "Behance",
-      "url": "https://www.behance.net/",
+      "url": "https://www.behance.net/filippoarpe/moodboards",
+      "cursor": "VIEW",
+      "copyValue": "",
       "featured": false,
-      "enabled": true,
-      "cursor": "VIEW"
+      "enabled": true
     },
     {
       "title": "Email",
       "url": "mailto:filippoarpe@gmail.com",
+      "cursor": "LET'S TALK",
       "copyValue": "filippoarpe@gmail.com",
       "featured": false,
-      "enabled": true,
-      "cursor": "LET'S TALK"
+      "enabled": true
     }
   ],
   "footer": {
