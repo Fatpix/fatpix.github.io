@@ -21,12 +21,14 @@
   --colore-hover: #ef1111;
   --colore-linea-rossa: #b94a3f;
 
-  --font-testo: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-wh-heading: "Chakra Petch", "Roboto Mono", ui-monospace, sans-serif;
+  --font-wh-body: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-testo: var(--font-wh-body);
   --font-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
-  --font-mono: "Pixelify Sans", ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: var(--font-wh-heading);
 
   --spazio-m: 1rem;
-  --raggio: 0;
+  --raggio: 2px;
 }
 
 *, *::before, *::after {
@@ -47,7 +49,7 @@ body {
   flex-direction: column;
   background: var(--colore-sfondo);
   color: var(--colore-testo);
-  font: 1rem/1.4 var(--font-testo);
+  font: 300 1rem/1.4 var(--font-wh-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -177,10 +179,11 @@ a {
 }
 
 .card-title {
-  font-family: var(--font-testo);
+  font-family: var(--font-wh-heading);
   font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -278,7 +281,9 @@ a {
 }
 
 .footer-brand {
-  font: 400 0.78rem/1 var(--font-mono);
+  font: 400 0.78rem/1 var(--font-wh-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--colore-testo-attenuato);
 }
 
@@ -302,8 +307,8 @@ a {
   background: #ffffff;
   color: #000000;
   mix-blend-mode: difference;
-  font: 400 0.78rem/1 var(--font-mono);
-  letter-spacing: 0.05em;
+  font: 400 0.78rem/1 var(--font-wh-heading);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.3rem 0.6rem;
   white-space: nowrap;

@@ -371,10 +371,23 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
     `<a href="mailto:${esc(site.email)}">${esc(site.etichetta_email || 'Contattami')}</a>`
   ].join('<span class="linea linea-corta" aria-hidden="true"></span>');
   const extraBody = current === 'progetto' ? `<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>` : '';
-  const isDarkInit = current === 'chi-sono' || current === 'home' || current === 'progetto';
-  const initBg = isDarkInit ? (current === 'progetto' ? '#0d0d0d' : '#000000') : '#f5f5f5';
-  const bodyCls = current ? (current === 'home' ? ' class="pagina-home hero-under-header"' : (current === 'progetto' ? ' class="pagina-progetto figma-dark"' : ` class="pagina-${current}"`)) : '';
-  const projectThemeSync = current === 'progetto' ? `\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v2')==='light'){document.body.classList.remove('figma-dark');document.documentElement.style.backgroundColor='#fafafa';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#fafafa');}}catch(e){}})();</script>` : '';
+  const initBg = current === 'chi-sono' ? '#000000' : '#f9f9f9';
+  const bodyCls = current ? ` class="pagina-${current}"` : '';
+  const projectThemeSync = current !== 'chi-sono'
+    ? `\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){document.body.classList.add('${current === 'progetto' ? 'figma-dark' : 'wh-dark'}');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}catch(e){}})();</script>`
+    : '';
+  const fixedControlsHtml = current !== 'chi-sono'
+    ? `<div class="wh-fixed-controls" id="whFixedControls">
+  ${tail_html}
+  <div class="figma-dock-theme wh-slider-theme">
+    <button type="button" class="figma-theme-btn" id="whThemeToggle" role="switch" aria-checked="false" aria-label="Toggle light and dark theme" title="Light mode (click for Dark)">
+      <span class="figma-theme-led" aria-hidden="true"></span>
+      <span class="figma-theme-text" id="whThemeLabel">Light</span>
+      <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
+    </button>
+  </div>
+</div>`
+    : '';
   return `<!doctype html>
 <html lang="${site.lingua || 'it'}" style="background-color:${initBg};">
 <head>
@@ -392,8 +405,11 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${p}css/tokens.css?v=3.0">
-<link rel="stylesheet" href="${p}css/style.css?v=5.23">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="${p}css/tokens.css?v=3.2">
+<link rel="stylesheet" href="${p}css/style.css?v=5.39">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -469,7 +485,7 @@ ${body}
 </footer>
 <div class="bottom-safe-grad" aria-hidden="true"></div>
 <div class="bottom-safe-cap" aria-hidden="true"></div>
-${tail_html}
+${fixedControlsHtml}
 <script>
 (function() {
   if (document.body.classList.contains('pagina-home')) {
@@ -564,12 +580,12 @@ ${tail_html}
         }
 
         var mix = (rRect.bottom <= 56) ? 1 : curAlpha;
-        var c = Math.round(245 * mix);
+        var c = Math.round(249 * mix);
         if (c !== lastHdrChannel) {
           var rgbTriplet = c + ', ' + c + ', ' + c;
           var rgbStr = 'rgb(' + rgbTriplet + ')';
           var isDarkDom = (c < 128);
-          var transMode = (c > 0 && c < 245) ? (isDarkDom ? 1 : 2) : 0;
+          var transMode = (c > 0 && c < 249) ? (isDarkDom ? 1 : 2) : 0;
           document.body.style.setProperty('--hdr-rgb', rgbTriplet);
           document.documentElement.style.backgroundColor = rgbStr;
           document.body.style.backgroundColor = rgbStr;
@@ -580,7 +596,7 @@ ${tail_html}
             document.body.classList.toggle('hero-under-header', isDarkDom);
             document.documentElement.style.colorScheme = isDarkDom ? 'dark' : 'light';
             var tc = document.querySelector('meta[name="theme-color"]');
-            if (tc) tc.setAttribute('content', isDarkDom ? '#000000' : '#f5f5f5');
+            if (tc) tc.setAttribute('content', isDarkDom ? '#000000' : '#f9f9f9');
             lastDarkDom = isDarkDom;
           }
           if (transMode !== lastTransMode) {
@@ -647,80 +663,159 @@ ${tail_html}
     window.addEventListener('resize', updateCardHeight, { passive: true });
     window.addEventListener('load', updateCardHeight, { passive: true });
 
-    // ── Animazione Scroll Lavori Legata allo Scroll e Velocità ──
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.griglia .card'));
-    if (cards.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var cardMetrics = [];
-      var measureCards = function() {
-        var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        var H = window.innerHeight || document.documentElement.clientHeight;
-        cardMetrics = cards.map(function(card, index) {
-          var rect = card.getBoundingClientRect();
-          var top = rect.top + scrollY;
-          return {
-            card: card,
-            isOdd: index % 2 === 0,
-            top: top,
-            height: card.offsetHeight || rect.height,
-            initInView: top < H * 0.9
-          };
-        });
-      };
+    // ── WALLHACK Diagonal Stacked Project Slider ──
+    var whSlider = document.getElementById('whSlider');
+    if (whSlider) {
+      var slides = Array.prototype.slice.call(whSlider.querySelectorAll('.wh-slide'));
+      var totalSlides = slides.length;
+      if (totalSlides > 0) {
+        var activeIdx = 0;
+        var pagerCount = document.getElementById('whPagerCount');
+        var prevBtn = document.getElementById('whPrevBtn');
+        var nextBtn = document.getElementById('whNextBtn');
+        var specTitle = document.getElementById('whSpecTitle');
+        var specYear = document.getElementById('whSpecYear');
+        var specRole = document.getElementById('whSpecRole');
+        var specClient = document.getElementById('whSpecClient');
+        var specDesc = document.getElementById('whSpecDesc');
+        var specOpen = document.getElementById('whSpecOpen');
+        var indexBtn = document.getElementById('whIndexOpen');
+        var indexDrawer = document.getElementById('whIndexDrawer');
+        var indexClose = document.getElementById('whIndexClose');
 
-      measureCards();
-      window.addEventListener('resize', measureCards, { passive: true });
-      window.addEventListener('load', measureCards, { passive: true });
+        var getPos = function(i) {
+          var diff = i - activeIdx;
+          if (diff === 0) return 'active';
+          if (diff === 1) return 'next';
+          if (diff === -1) return 'prev';
+          return diff > 1 ? 'far-next' : 'far-prev';
+        };
 
-      var ticking = false;
-      var updateCardScroll = function() {
-        var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        var H = window.innerHeight || document.documentElement.clientHeight;
-        var enterDist = Math.max(200, H * 0.55);
-
-        for (var i = 0; i < cardMetrics.length; i++) {
-          var m = cardMetrics[i];
-          var relTop = m.top - scrollY;
-
-          // Quando si scorre verso il basso: entra dal lato e rimane fissa al centro (non esce in alto)
-          // Quando si risale verso l'alto: le card che tornano verso il basso escono lateralmente legate allo scroll
-          var p = 1;
-          if (m.initInView && scrollY < enterDist) {
-            p = 1;
-          } else {
-            if (relTop >= H) {
-              p = 0;
-            } else if (relTop <= H - enterDist) {
-              p = 1;
-            } else {
-              p = (H - relTop) / enterDist;
-            }
+        var renderSlider = function() {
+          for (var i = 0; i < totalSlides; i++) {
+            slides[i].setAttribute('data-pos', getPos(i));
+            slides[i].setAttribute('aria-hidden', i === activeIdx ? 'false' : 'true');
           }
+          var s = slides[activeIdx];
+          if (pagerCount) pagerCount.textContent = (activeIdx + 1) + ' of ' + totalSlides;
+          if (prevBtn) prevBtn.disabled = (activeIdx <= 0);
+          if (nextBtn) nextBtn.disabled = (activeIdx >= totalSlides - 1);
+          if (specTitle) specTitle.textContent = s.getAttribute('data-title') || '';
+          if (specYear) specYear.textContent = s.getAttribute('data-year') || '—';
+          if (specRole) specRole.textContent = s.getAttribute('data-role') || '—';
+          if (specClient) specClient.textContent = s.getAttribute('data-client') || 'Studio';
+          if (specDesc) specDesc.textContent = s.getAttribute('data-desc') || '';
+          if (specOpen) specOpen.setAttribute('href', s.getAttribute('data-href') || '#');
+        };
 
-          if (p < 0) p = 0;
-          if (p > 1) p = 1;
+        var go = function(delta) {
+          var nextIdx = Math.min(totalSlides - 1, Math.max(0, activeIdx + delta));
+          if (nextIdx === activeIdx) return;
+          activeIdx = nextIdx;
+          renderSlider();
+        };
 
-          // Easing smoothstep: 3p^2 - 2p^3 legato alla velocità e posizione di scroll
-          var eased = p * p * (3 - 2 * p);
+        if (prevBtn) prevBtn.addEventListener('click', function() { go(-1); });
+        if (nextBtn) nextBtn.addEventListener('click', function() { go(1); });
 
-          var sign = m.isOdd ? -1 : 1;
-          var tx = (1 - eased) * 100 * sign;
+        slides.forEach(function(sl, i) {
+          sl.addEventListener('click', function(e) {
+            var pos = sl.getAttribute('data-pos');
+            if (pos === 'next') {
+              e.preventDefault();
+              go(1);
+            } else if (pos === 'prev') {
+              e.preventDefault();
+              go(-1);
+            }
+          });
+        });
 
-          m.card.style.transform = 'translate3d(' + tx.toFixed(2) + '%, 0, 0)';
-          m.card.style.opacity = eased.toFixed(3);
+        var stage = whSlider.querySelector('.wh-slider-stage');
+        if (stage) {
+          var dragStartX = null;
+          var dragStartY = null;
+          var moved = false;
+          stage.addEventListener('pointerdown', function(e) {
+            if (e.target.closest('button, a.wh-btn')) return;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            moved = false;
+          });
+          stage.addEventListener('pointermove', function(e) {
+            if (dragStartX === null) return;
+            var dx = e.clientX - dragStartX;
+            var dy = e.clientY - dragStartY;
+            if (Math.abs(dx) > 12 || Math.abs(dy) > 12) moved = true;
+          });
+          var endDrag = function(e) {
+            if (dragStartX === null) return;
+            var dx = e.clientX - dragStartX;
+            dragStartX = null;
+            dragStartY = null;
+            if (moved && Math.abs(dx) > 45) {
+              go(dx < 0 ? 1 : -1);
+            }
+          };
+          stage.addEventListener('pointerup', endDrag);
+          stage.addEventListener('pointercancel', function() { dragStartX = null; dragStartY = null; });
         }
-        ticking = false;
-      };
 
-      var onScroll = function() {
-        if (!ticking) {
-          window.requestAnimationFrame(updateCardScroll);
-          ticking = true;
+        window.addEventListener('keydown', function(e) {
+          if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+          if (indexDrawer && indexDrawer.classList.contains('aperto')) {
+            if (e.key === 'Escape') indexDrawer.classList.remove('aperto');
+            return;
+          }
+          var r = whSlider.getBoundingClientRect();
+          if (r.bottom < 100 || r.top > window.innerHeight - 100) return;
+          if (e.key === 'ArrowRight') go(1);
+          else if (e.key === 'ArrowLeft') go(-1);
+        });
+
+        if (indexBtn && indexDrawer) {
+          indexBtn.addEventListener('click', function() { indexDrawer.classList.add('aperto'); });
         }
-      };
+        if (indexClose && indexDrawer) {
+          indexClose.addEventListener('click', function() { indexDrawer.classList.remove('aperto'); });
+        }
+        if (indexDrawer) {
+          indexDrawer.addEventListener('click', function(e) {
+            if (e.target === indexDrawer) indexDrawer.classList.remove('aperto');
+          });
+        }
 
-      window.addEventListener('scroll', onScroll, { passive: true });
-      updateCardScroll();
+        renderSlider();
+      }
     }
+  }
+
+  // ── Switch globale Light/Dark (fisso su tutte le pagine tranne About me) ──
+  var whThemeBtn = document.getElementById('whThemeToggle');
+  var whThemeLabel = document.getElementById('whThemeLabel');
+  if (whThemeBtn) {
+    var isProjectPage = document.body.classList.contains('pagina-progetto');
+    var themeCls = isProjectPage ? 'figma-dark' : 'wh-dark';
+    var applyGlobalTheme = function(mode, persist) {
+      var isDark = mode === 'dark';
+      document.body.classList.toggle(themeCls, isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#0e0e0e' : '#f9f9f9';
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', isDark ? '#0e0e0e' : '#f9f9f9');
+      whThemeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+      whThemeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
+      if (whThemeLabel) whThemeLabel.textContent = isDark ? 'Dark' : 'Light';
+      if (persist) {
+        try { localStorage.setItem('fatpix_project_theme_v3', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+    };
+    var savedGlobalTheme = 'light';
+    try { savedGlobalTheme = localStorage.getItem('fatpix_project_theme_v3') || 'light'; } catch (e) {}
+    applyGlobalTheme(savedGlobalTheme === 'dark' ? 'dark' : 'light', false);
+    whThemeBtn.addEventListener('click', function() {
+      var nextDark = !document.body.classList.contains(themeCls);
+      applyGlobalTheme(nextDark ? 'dark' : 'light', true);
+    });
   }
 
   var worksLink = document.querySelector('.menu-voci a[data-nav="works"]');
@@ -765,7 +860,7 @@ ${tail_html}
         setBadge('Hi, this is me!');
       } else if (t.closest('.progetto-hero-media, .progetto-concept-media, .progetto-showcase, .progetto-dettaglio img, .progetto-dettaglio video')) {
         setBadge('Take a look');
-      } else if (t.closest('.griglia .card')) {
+      } else if (t.closest('.griglia .card, .wh-slide[data-pos="active"] .wh-slide-frame, .wh-index-item a')) {
         setBadge('Learn More');
       } else {
         hideBadge();
@@ -1145,66 +1240,6 @@ ${tail_html}
         if ((e.key || '').toLowerCase() === 'g') gridBtn.click();
       });
     }
-    var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
-    var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
-    function applyWorkspaceTheme(mode, persist) {
-      var isDark = mode === 'dark';
-      document.body.classList.toggle('figma-dark', isDark);
-      document.documentElement.style.backgroundColor = isDark ? '#0d0d0d' : '#fafafa';
-      var tc = document.querySelector('meta[name="theme-color"]');
-      if (tc) tc.setAttribute('content', isDark ? '#0d0d0d' : '#fafafa');
-      if (themeBtn) {
-        themeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
-        themeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
-      }
-      if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
-      if (persist) {
-        try { localStorage.setItem('fatpix_project_theme_v2', isDark ? 'dark' : 'light'); } catch (e) {}
-      }
-    }
-    var savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('fatpix_project_theme_v2') || 'dark'; } catch (e) {}
-    applyWorkspaceTheme(savedTheme === 'light' ? 'light' : 'dark', false);
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function() {
-        var nextDark = !document.body.classList.contains('figma-dark');
-        applyWorkspaceTheme(nextDark ? 'dark' : 'light', true);
-      });
-    }
-
-    var footerEl = document.querySelector('.footer');
-    var seqEl = document.querySelector('.sequenza');
-    var docHCache = 0;
-    var winHCache = window.innerHeight || 900;
-    var footHCache = 220;
-    var seqTopDocCache = Infinity;
-    var lastNearFooter = null;
-    var refreshDockMetrics = function() {
-      var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
-      docHCache = document.documentElement.scrollHeight;
-      winHCache = window.innerHeight || 900;
-      footHCache = footerEl ? footerEl.offsetHeight : 220;
-      seqTopDocCache = seqEl ? (seqEl.getBoundingClientRect().top + scY) : Infinity;
-    };
-    var updateDockVis = function() {
-      var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var nearFooter = (scY + winHCache >= docHCache - footHCache * 0.45);
-      if (!nearFooter && seqEl && (seqTopDocCache - scY < winHCache - 90)) {
-        nearFooter = true;
-      }
-      if (nearFooter !== lastNearFooter) {
-        lastNearFooter = nearFooter;
-        figmaDock.classList.toggle('nascosto', nearFooter);
-      }
-    };
-    refreshDockMetrics();
-    updateDockVis();
-    window.addEventListener('scroll', updateDockVis, { passive: true });
-    window.addEventListener('resize', function() { refreshDockMetrics(); updateDockVis(); }, { passive: true });
-    window.addEventListener('load', function() { refreshDockMetrics(); updateDockVis(); }, { passive: true });
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function() { refreshDockMetrics(); updateDockVis(); });
-    }
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──
@@ -1444,12 +1479,35 @@ for (let i = 0; i < lavori.length; i++) {
   generateProjectPlaceholders(outProj, i + 1, l.meta.titolo || `Progetto ${i+1}`, l.meta.ruolo || 'Design');
 }
 
-// Landing
-const cards = lavori.map(l => `<li class="card"><a href="lavori/${l.slug}/">
-  ${renderMedia(`lavori/${l.slug}/${l.meta.cover}`, `Anteprima di ${l.meta.titolo}`, { width: 1600, height: 900, lazy: true })}
-  <h2>${esc(l.meta.titolo)}</h2>
-  <p>${esc(l.meta.ruolo)}${l.meta.anno ? ', ' + esc(l.meta.anno) : ''}</p>
+// Landing — WALLHACK Diagonal Stacked Project Slider
+const cleanDesc = (txt) => (txt || '').replace(/\s+/g, ' ').replace(/[#*_`]/g, '').trim().slice(0, 170);
+const slidesHtml = lavori.map((l, idx) => {
+  const m = l.meta;
+  const href = `lavori/${l.slug}/`;
+  const desc = cleanDesc(l.body);
+  const initPos = idx === 0 ? 'active' : (idx === 1 ? 'next' : 'far-next');
+  return `<article class="wh-slide" data-slide-idx="${idx}" data-pos="${initPos}" data-title="${esc(m.titolo || '')}" data-year="${esc(m.anno || '—')}" data-role="${esc(m.ruolo || '—')}" data-client="${esc(m.cliente || 'Studio')}" data-desc="${esc(desc)}" data-href="${href}" aria-hidden="${idx === 0 ? 'false' : 'true'}">
+    <div class="wh-peek-label" aria-hidden="true">
+      <span class="wh-peek-title">${esc(m.titolo || '')}</span>
+      <span class="wh-peek-sub">${esc(m.ruolo || '')}${m.anno ? ' · ' + esc(m.anno) : ''}</span>
+    </div>
+    <a class="wh-slide-frame" href="${href}" aria-label="Apri ${esc(m.titolo || '')}">
+      ${renderMedia(`lavori/${l.slug}/${m.cover}`, `Anteprima di ${m.titolo}`, { width: 1600, height: 1000, lazy: idx > 2 })}
+    </a>
+  </article>`;
+}).join('\n');
+
+const indexItemsHtml = lavori.map((l, idx) => `<li class="wh-index-item"><a href="lavori/${l.slug}/">
+  ${renderMedia(`lavori/${l.slug}/${l.meta.cover}`, `Anteprima di ${l.meta.titolo}`, { width: 1200, height: 750, lazy: true })}
+  <div class="wh-index-meta">
+    <span class="wh-index-num">${String(idx + 1).padStart(2, '0')} ${l.meta.anno ? '· ' + esc(l.meta.anno) : ''}</span>
+    <span class="wh-index-name">${esc(l.meta.titolo || '')}</span>
+    <span class="wh-index-role">${esc(l.meta.ruolo || '')}</span>
+  </div>
 </a></li>`).join('\n');
+
+const firstProj = lavori[0] || { slug: '', meta: {}, body: '' };
+const totalLavori = lavori.length;
 
 const asteriskSvg = `<svg class="titolo-asterisco" viewBox="0 0 84 86" aria-hidden="true">
   <g transform="translate(42, 43)">
@@ -1474,25 +1532,54 @@ const posterHero = homeConf.poster_hero || '';
 const titoloLavori = homeConf.titolo_lavori || 'My Works';
 const posterAttr = posterHero ? ` poster="${esc(posterHero)}"` : '';
 
-const heroRevealHtml = `<div class="text-clip-reveal-root" id="textClipReveal" data-text="${esc(titoloHero)}">
-  <div class="text-clip-sticky" id="textClipSticky">
-    <video class="text-clip-video" autoplay muted loop playsinline preload="auto"${posterAttr}>
+const videoShowcaseHtml = videoHero ? `<section class="wh-video-showcase" aria-label="Showreel">
+  <div class="wh-video-frame">
+    <video class="wh-video-el" autoplay muted loop playsinline preload="metadata"${posterAttr}>
       <source src="${esc(videoHero)}" type="video/mp4">
     </video>
   </div>
-</div>`;
+</section>` : '';
 
-const homeBody = `<div class="landing-titolo-wrap">
-  ${asteriskSvg}
-  <h1 class="titolo-testo">${esc(titoloLavori)}</h1>
-</div>
-<ul class="griglia">
-${cards}
-</ul>`;
+const homeBody = `<section class="wh-slider" id="whSlider" aria-label="Progetti in evidenza">
+  <div class="wh-slider-stage">
+    ${slidesHtml}
+  </div>
+  <div class="wh-slider-bottom">
+    <div class="wh-pager" role="group" aria-label="Navigazione slider progetti">
+      <button type="button" class="wh-pager-btn" id="whPrevBtn" aria-label="Progetto precedente" disabled>&lsaquo;</button>
+      <span class="wh-pager-count" id="whPagerCount">1 of ${totalLavori}</span>
+      <button type="button" class="wh-pager-btn" id="whNextBtn" aria-label="Progetto successivo"${totalLavori <= 1 ? ' disabled' : ''}>&rsaquo;</button>
+    </div>
+    <aside class="wh-spec-panel" aria-live="polite">
+      <h1 class="wh-spec-title" id="whSpecTitle">${esc(firstProj.meta.titolo || '')}</h1>
+      <div class="wh-spec-metrics">
+        <div class="wh-spec-metric"><span class="wh-spec-k">Year</span><span class="wh-spec-v" id="whSpecYear">${esc(firstProj.meta.anno || '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">Role</span><span class="wh-spec-v" id="whSpecRole">${esc(firstProj.meta.ruolo || '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">Client</span><span class="wh-spec-v" id="whSpecClient">${esc(firstProj.meta.cliente || 'Studio')}</span></div>
+      </div>
+      <p class="wh-spec-desc" id="whSpecDesc">${esc(cleanDesc(firstProj.body))}</p>
+      <div class="wh-spec-actions">
+        <a class="wh-btn wh-btn-filled" id="whSpecOpen" href="lavori/${firstProj.slug}/">
+          <span>Open Project</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+${videoShowcaseHtml}
+<div class="wh-index-drawer" id="whIndexDrawer" role="dialog" aria-modal="true" aria-label="Tutti i progetti">
+  <div class="wh-index-head">
+    <h2>${esc(titoloLavori)}</h2>
+    <button type="button" class="wh-slider-pill" id="whIndexClose">Close &times;</button>
+  </div>
+  <ul class="wh-index-grid">
+    ${indexItemsHtml}
+  </ul>
+</div>`;
 
 writeFileSync(`${OUT}/index.html`, page({
   depth: 0, current: 'home', desc: site.descrizione,
-  hero_html: heroRevealHtml,
   body: homeBody
 }));
 
@@ -1646,13 +1733,6 @@ lavori.forEach((l, i) => {
         <button type="button" data-step="1" aria-label="Next frame">&gt;</button>
       </div>
     </div>` : ''}
-  </div>
-  <div class="figma-dock-theme">
-    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="true" aria-label="Toggle light and dark theme" title="Dark mode (click for Light)">
-      <span class="figma-theme-led" aria-hidden="true"></span>
-      <span class="figma-theme-text" id="figmaThemeLabel">Dark</span>
-      <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
-    </button>
   </div>
 </div>` : '';
 

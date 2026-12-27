@@ -1,30 +1,49 @@
-/* Design tokens: tema generico nero su bianco. Sostituisci i valori con quelli di Figma. */
+/* Design tokens: sistema WALLHACK Light Mode (NB Architekt / Chakra Petch + Inter). */
 :root {
-  --colore-sfondo: #f5f5f5;
-  --colore-testo: #000000;
-  --colore-testo-attenuato: #595959;
-  --colore-linea: #000000;
-  --colore-segnaposto: #ebebeb;
-  --colore-accento: #000000;
+  /* Light mode default (exact Wallhack palette) */
+  --colore-sfondo: #f9f9f9;
+  --colore-superficie: rgba(244, 244, 244, 0.58);
+  --colore-superficie-hover: rgba(255, 255, 255, 0.88);
+  --colore-superficie-solida: #f4f4f4;
+  --colore-testo: #0e0e0e;
+  --colore-testo-attenuato: rgba(14, 14, 14, 0.65);
+  --colore-linea: #dcdcdc;
+  --colore-linea-sottile: rgba(14, 14, 14, 0.12);
+  --colore-linea-forte: rgba(14, 14, 14, 0.35);
+  --colore-segnaposto: #ededed;
+  --colore-accento: #0e0e0e;
   --colore-hover: #ef1111;
-  --colore-linea-rossa: #b94a3f; /* stimato dallo screenshot: sostituire con il HEX di Figma */
+  --colore-linea-rossa: #b94a3f;
 
-  --font-testo: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-titoli: var(--font-testo);
+  /* Wallhack glass tokens */
+  --wh-glass-bg: rgba(244, 244, 244, 0.56);
+  --wh-glass-bg-hover: rgba(255, 255, 255, 0.86);
+  --wh-glass-blur: 5.45px;
+  --wh-glass-radius: 10px;
+  --wh-glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.92), 0 2px 6px rgba(14, 14, 14, 0.10);
+  --wh-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Typography — Wallhack heading (Chakra Petch) + body (Inter); keep Anton & Pixelify Sans for menu */
+  --font-wh-heading: "Chakra Petch", "Roboto Mono", ui-monospace, sans-serif;
+  --font-wh-body: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-testo: var(--font-wh-body);
+  --font-titoli: var(--font-wh-heading);
   --font-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
   --font-mono: "Pixelify Sans", ui-monospace, Menlo, Consolas, monospace;
 
+  --testo-xs: 0.75rem;
   --testo-s: 0.875rem;
-  --testo-m: 1.0625rem;
-  --testo-l: 1.375rem;
-  --testo-xl: clamp(2.5rem, 8vw, 6rem);
+  --testo-m: 1rem;
+  --testo-l: 1.333rem;
+  --testo-title: 1.778rem;
+  --testo-xl: clamp(2.5rem, 6vw, 4.5rem);
 
   --spazio-s: 0.75rem;
   --spazio-m: 1.5rem;
   --spazio-l: clamp(2.5rem, 7vw, 5.5rem);
 
-  --larghezza-max: 80rem;
+  --larghezza-max: 90rem;
   --larghezza-testo: 38rem;
-  --raggio: 0;
+  --raggio: 2px;
   --spessore-linea: 1px;
 }

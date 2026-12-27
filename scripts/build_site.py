@@ -350,8 +350,27 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 
     extra_body = '<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>' if current == 'progetto' else ''
 
-    theme_color = '#000000' if current in ('chi-sono', 'home') else ('#0d0d0d' if current == 'progetto' else '#f5f5f5')
-    project_theme_sync = """\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v2')==='light'){document.body.classList.remove('figma-dark');document.documentElement.style.backgroundColor='#fafafa';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#fafafa');}}catch(e){}})();</script>""" if current == 'progetto' else ''
+    theme_color = '#000000' if current == 'chi-sono' else '#f9f9f9'
+    theme_cls = 'figma-dark' if current == 'progetto' else 'wh-dark'
+    project_theme_sync = (
+        f"""\n<script>(function(){{try{{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){{document.body.classList.add('{theme_cls}');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}}}catch(e){{}}}})();</script>"""
+        if current != 'chi-sono'
+        else ''
+    )
+    fixed_controls_html = (
+        f"""<div class="wh-fixed-controls" id="whFixedControls">
+  {tail_html}
+  <div class="figma-dock-theme wh-slider-theme">
+    <button type="button" class="figma-theme-btn" id="whThemeToggle" role="switch" aria-checked="false" aria-label="Toggle light and dark theme" title="Light mode (click for Dark)">
+      <span class="figma-theme-led" aria-hidden="true"></span>
+      <span class="figma-theme-text" id="whThemeLabel">Light</span>
+      <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
+    </button>
+  </div>
+</div>"""
+        if current != 'chi-sono'
+        else ''
+    )
     template = """<!doctype html>
 <html lang="__LANG__" style="background-color:__THEME_COLOR__;">
 <head>
@@ -369,8 +388,11 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="apple-touch-icon" href="__P__apple-touch-icon.png">
 <link rel="preload" href="__P__fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="__P__fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="__P__css/tokens.css?v=3.0">
-<link rel="stylesheet" href="__P__css/style.css?v=5.23">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="__P__css/tokens.css?v=3.2">
+<link rel="stylesheet" href="__P__css/style.css?v=5.39">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -536,12 +558,12 @@ __TAIL_HTML__
         }
 
         var mix = (rRect.bottom <= 56) ? 1 : curAlpha;
-        var c = Math.round(245 * mix);
+        var c = Math.round(249 * mix);
         if (c !== lastHdrChannel) {
           var rgbTriplet = c + ', ' + c + ', ' + c;
           var rgbStr = 'rgb(' + rgbTriplet + ')';
           var isDarkDom = (c < 128);
-          var transMode = (c > 0 && c < 245) ? (isDarkDom ? 1 : 2) : 0;
+          var transMode = (c > 0 && c < 249) ? (isDarkDom ? 1 : 2) : 0;
           document.body.style.setProperty('--hdr-rgb', rgbTriplet);
           document.documentElement.style.backgroundColor = rgbStr;
           document.body.style.backgroundColor = rgbStr;
@@ -552,7 +574,7 @@ __TAIL_HTML__
             document.body.classList.toggle('hero-under-header', isDarkDom);
             document.documentElement.style.colorScheme = isDarkDom ? 'dark' : 'light';
             var tc = document.querySelector('meta[name="theme-color"]');
-            if (tc) tc.setAttribute('content', isDarkDom ? '#000000' : '#f5f5f5');
+            if (tc) tc.setAttribute('content', isDarkDom ? '#000000' : '#f9f9f9');
             lastDarkDom = isDarkDom;
           }
           if (transMode !== lastTransMode) {
@@ -619,80 +641,159 @@ __TAIL_HTML__
     window.addEventListener('resize', updateCardHeight, { passive: true });
     window.addEventListener('load', updateCardHeight, { passive: true });
 
-    // ── Animazione Scroll Lavori Legata allo Scroll e Velocità ──
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.griglia .card'));
-    if (cards.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var cardMetrics = [];
-      var measureCards = function() {
-        var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        var H = window.innerHeight || document.documentElement.clientHeight;
-        cardMetrics = cards.map(function(card, index) {
-          var rect = card.getBoundingClientRect();
-          var top = rect.top + scrollY;
-          return {
-            card: card,
-            isOdd: index % 2 === 0,
-            top: top,
-            height: card.offsetHeight || rect.height,
-            initInView: top < H * 0.9
-          };
-        });
-      };
+    // ── WALLHACK Diagonal Stacked Project Slider ──
+    var whSlider = document.getElementById('whSlider');
+    if (whSlider) {
+      var slides = Array.prototype.slice.call(whSlider.querySelectorAll('.wh-slide'));
+      var totalSlides = slides.length;
+      if (totalSlides > 0) {
+        var activeIdx = 0;
+        var pagerCount = document.getElementById('whPagerCount');
+        var prevBtn = document.getElementById('whPrevBtn');
+        var nextBtn = document.getElementById('whNextBtn');
+        var specTitle = document.getElementById('whSpecTitle');
+        var specYear = document.getElementById('whSpecYear');
+        var specRole = document.getElementById('whSpecRole');
+        var specClient = document.getElementById('whSpecClient');
+        var specDesc = document.getElementById('whSpecDesc');
+        var specOpen = document.getElementById('whSpecOpen');
+        var indexBtn = document.getElementById('whIndexOpen');
+        var indexDrawer = document.getElementById('whIndexDrawer');
+        var indexClose = document.getElementById('whIndexClose');
 
-      measureCards();
-      window.addEventListener('resize', measureCards, { passive: true });
-      window.addEventListener('load', measureCards, { passive: true });
+        var getPos = function(i) {
+          var diff = i - activeIdx;
+          if (diff === 0) return 'active';
+          if (diff === 1) return 'next';
+          if (diff === -1) return 'prev';
+          return diff > 1 ? 'far-next' : 'far-prev';
+        };
 
-      var ticking = false;
-      var updateCardScroll = function() {
-        var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        var H = window.innerHeight || document.documentElement.clientHeight;
-        var enterDist = Math.max(200, H * 0.55);
-
-        for (var i = 0; i < cardMetrics.length; i++) {
-          var m = cardMetrics[i];
-          var relTop = m.top - scrollY;
-
-          // Quando si scorre verso il basso: entra dal lato e rimane fissa al centro (non esce in alto)
-          // Quando si risale verso l'alto: le card che tornano verso il basso escono lateralmente legate allo scroll
-          var p = 1;
-          if (m.initInView && scrollY < enterDist) {
-            p = 1;
-          } else {
-            if (relTop >= H) {
-              p = 0;
-            } else if (relTop <= H - enterDist) {
-              p = 1;
-            } else {
-              p = (H - relTop) / enterDist;
-            }
+        var renderSlider = function() {
+          for (var i = 0; i < totalSlides; i++) {
+            slides[i].setAttribute('data-pos', getPos(i));
+            slides[i].setAttribute('aria-hidden', i === activeIdx ? 'false' : 'true');
           }
+          var s = slides[activeIdx];
+          if (pagerCount) pagerCount.textContent = (activeIdx + 1) + ' of ' + totalSlides;
+          if (prevBtn) prevBtn.disabled = (activeIdx <= 0);
+          if (nextBtn) nextBtn.disabled = (activeIdx >= totalSlides - 1);
+          if (specTitle) specTitle.textContent = s.getAttribute('data-title') || '';
+          if (specYear) specYear.textContent = s.getAttribute('data-year') || '—';
+          if (specRole) specRole.textContent = s.getAttribute('data-role') || '—';
+          if (specClient) specClient.textContent = s.getAttribute('data-client') || 'Studio';
+          if (specDesc) specDesc.textContent = s.getAttribute('data-desc') || '';
+          if (specOpen) specOpen.setAttribute('href', s.getAttribute('data-href') || '#');
+        };
 
-          if (p < 0) p = 0;
-          if (p > 1) p = 1;
+        var go = function(delta) {
+          var nextIdx = Math.min(totalSlides - 1, Math.max(0, activeIdx + delta));
+          if (nextIdx === activeIdx) return;
+          activeIdx = nextIdx;
+          renderSlider();
+        };
 
-          // Easing smoothstep: 3p^2 - 2p^3 legato alla velocità e posizione di scroll
-          var eased = p * p * (3 - 2 * p);
+        if (prevBtn) prevBtn.addEventListener('click', function() { go(-1); });
+        if (nextBtn) nextBtn.addEventListener('click', function() { go(1); });
 
-          var sign = m.isOdd ? -1 : 1;
-          var tx = (1 - eased) * 100 * sign;
+        slides.forEach(function(sl) {
+          sl.addEventListener('click', function(e) {
+            var pos = sl.getAttribute('data-pos');
+            if (pos === 'next') {
+              e.preventDefault();
+              go(1);
+            } else if (pos === 'prev') {
+              e.preventDefault();
+              go(-1);
+            }
+          });
+        });
 
-          m.card.style.transform = 'translate3d(' + tx.toFixed(2) + '%, 0, 0)';
-          m.card.style.opacity = eased.toFixed(3);
+        var stage = whSlider.querySelector('.wh-slider-stage');
+        if (stage) {
+          var dragStartX = null;
+          var dragStartY = null;
+          var moved = false;
+          stage.addEventListener('pointerdown', function(e) {
+            if (e.target.closest('button, a.wh-btn')) return;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            moved = false;
+          });
+          stage.addEventListener('pointermove', function(e) {
+            if (dragStartX === null) return;
+            var dx = e.clientX - dragStartX;
+            var dy = e.clientY - dragStartY;
+            if (Math.abs(dx) > 12 || Math.abs(dy) > 12) moved = true;
+          });
+          var endDrag = function(e) {
+            if (dragStartX === null) return;
+            var dx = e.clientX - dragStartX;
+            dragStartX = null;
+            dragStartY = null;
+            if (moved && Math.abs(dx) > 45) {
+              go(dx < 0 ? 1 : -1);
+            }
+          };
+          stage.addEventListener('pointerup', endDrag);
+          stage.addEventListener('pointercancel', function() { dragStartX = null; dragStartY = null; });
         }
-        ticking = false;
-      };
 
-      var onScroll = function() {
-        if (!ticking) {
-          window.requestAnimationFrame(updateCardScroll);
-          ticking = true;
+        window.addEventListener('keydown', function(e) {
+          if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+          if (indexDrawer && indexDrawer.classList.contains('aperto')) {
+            if (e.key === 'Escape') indexDrawer.classList.remove('aperto');
+            return;
+          }
+          var r = whSlider.getBoundingClientRect();
+          if (r.bottom < 100 || r.top > window.innerHeight - 100) return;
+          if (e.key === 'ArrowRight') go(1);
+          else if (e.key === 'ArrowLeft') go(-1);
+        });
+
+        if (indexBtn && indexDrawer) {
+          indexBtn.addEventListener('click', function() { indexDrawer.classList.add('aperto'); });
         }
-      };
+        if (indexClose && indexDrawer) {
+          indexClose.addEventListener('click', function() { indexDrawer.classList.remove('aperto'); });
+        }
+        if (indexDrawer) {
+          indexDrawer.addEventListener('click', function(e) {
+            if (e.target === indexDrawer) indexDrawer.classList.remove('aperto');
+          });
+        }
 
-      window.addEventListener('scroll', onScroll, { passive: true });
-      updateCardScroll();
+        renderSlider();
+      }
     }
+  }
+
+  // ── Switch globale Light/Dark (fisso su tutte le pagine tranne About me) ──
+  var whThemeBtn = document.getElementById('whThemeToggle');
+  var whThemeLabel = document.getElementById('whThemeLabel');
+  if (whThemeBtn) {
+    var isProjectPage = document.body.classList.contains('pagina-progetto');
+    var themeCls = isProjectPage ? 'figma-dark' : 'wh-dark';
+    var applyGlobalTheme = function(mode, persist) {
+      var isDark = mode === 'dark';
+      document.body.classList.toggle(themeCls, isDark);
+      document.documentElement.style.backgroundColor = isDark ? '#0e0e0e' : '#f9f9f9';
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', isDark ? '#0e0e0e' : '#f9f9f9');
+      whThemeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+      whThemeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
+      if (whThemeLabel) whThemeLabel.textContent = isDark ? 'Dark' : 'Light';
+      if (persist) {
+        try { localStorage.setItem('fatpix_project_theme_v3', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+    };
+    var savedGlobalTheme = 'light';
+    try { savedGlobalTheme = localStorage.getItem('fatpix_project_theme_v3') || 'light'; } catch (e) {}
+    applyGlobalTheme(savedGlobalTheme === 'dark' ? 'dark' : 'light', false);
+    whThemeBtn.addEventListener('click', function() {
+      var nextDark = !document.body.classList.contains(themeCls);
+      applyGlobalTheme(nextDark ? 'dark' : 'light', true);
+    });
   }
 
   var worksLink = document.querySelector('.menu-voci a[data-nav="works"]');
@@ -737,7 +838,7 @@ __TAIL_HTML__
         setBadge('Hi, this is me!');
       } else if (t.closest('.progetto-hero-media, .progetto-concept-media, .progetto-showcase, .progetto-dettaglio img, .progetto-dettaglio video')) {
         setBadge('Take a look');
-      } else if (t.closest('.griglia .card')) {
+      } else if (t.closest('.griglia .card, .wh-slide[data-pos="active"] .wh-slide-frame, .wh-index-item a')) {
         setBadge('Learn More');
       } else {
         hideBadge();
@@ -1123,66 +1224,6 @@ __TAIL_HTML__
         if ((e.key || '').toLowerCase() === 'g') gridBtn.click();
       });
     }
-    var themeBtn = figmaDock.querySelector('#figmaThemeToggle');
-    var themeLabel = figmaDock.querySelector('#figmaThemeLabel');
-    function applyWorkspaceTheme(mode, persist) {
-      var isDark = mode === 'dark';
-      document.body.classList.toggle('figma-dark', isDark);
-      document.documentElement.style.backgroundColor = isDark ? '#0d0d0d' : '#fafafa';
-      var tc = document.querySelector('meta[name="theme-color"]');
-      if (tc) tc.setAttribute('content', isDark ? '#0d0d0d' : '#fafafa');
-      if (themeBtn) {
-        themeBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
-        themeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
-      }
-      if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
-      if (persist) {
-        try { localStorage.setItem('fatpix_project_theme_v2', isDark ? 'dark' : 'light'); } catch (e) {}
-      }
-    }
-    var savedTheme = 'dark';
-    try { savedTheme = localStorage.getItem('fatpix_project_theme_v2') || 'dark'; } catch (e) {}
-    applyWorkspaceTheme(savedTheme === 'light' ? 'light' : 'dark', false);
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function() {
-        var nextDark = !document.body.classList.contains('figma-dark');
-        applyWorkspaceTheme(nextDark ? 'dark' : 'light', true);
-      });
-    }
-
-    var footerEl = document.querySelector('.footer');
-    var seqEl = document.querySelector('.sequenza');
-    var docHCache = 0;
-    var winHCache = window.innerHeight || 900;
-    var footHCache = 220;
-    var seqTopDocCache = Infinity;
-    var lastNearFooter = null;
-    var refreshDockMetrics = function() {
-      var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
-      docHCache = document.documentElement.scrollHeight;
-      winHCache = window.innerHeight || 900;
-      footHCache = footerEl ? footerEl.offsetHeight : 220;
-      seqTopDocCache = seqEl ? (seqEl.getBoundingClientRect().top + scY) : Infinity;
-    };
-    var updateDockVis = function() {
-      var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
-      var nearFooter = (scY + winHCache >= docHCache - footHCache * 0.45);
-      if (!nearFooter && seqEl && (seqTopDocCache - scY < winHCache - 90)) {
-        nearFooter = true;
-      }
-      if (nearFooter !== lastNearFooter) {
-        lastNearFooter = nearFooter;
-        figmaDock.classList.toggle('nascosto', nearFooter);
-      }
-    };
-    refreshDockMetrics();
-    updateDockVis();
-    window.addEventListener('scroll', updateDockVis, { passive: true });
-    window.addEventListener('resize', function() { refreshDockMetrics(); updateDockVis(); }, { passive: true });
-    window.addEventListener('load', function() { refreshDockMetrics(); updateDockVis(); }, { passive: true });
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function() { refreshDockMetrics(); updateDockVis(); });
-    }
   }
 
   // ── Custom Pixel Video Player (Fatpix Style) ──
@@ -1395,7 +1436,7 @@ __TAIL_HTML__
         .replace('__TITLE__', esc(full))
         .replace('__DESC__', esc(desc or site.get('descrizione', '')))
         .replace('__P__', p)
-        .replace('__BODY_CLASS__', ' class="pagina-home hero-under-header"' if current == 'home' else (' class="pagina-progetto figma-dark"' if current == 'progetto' else (f' class="pagina-{current}"' if current else '')))
+        .replace('__BODY_CLASS__', f' class="pagina-{current}"' if current else '')
         .replace('__PROJECT_THEME_SYNC__', project_theme_sync)
         .replace('__PAGE_LOADER_HTML__', page_loader_html)
         .replace('__EXTRA_BODY__', extra_body)
@@ -1407,7 +1448,7 @@ __TAIL_HTML__
         .replace('__BODY__', body)
         .replace('__FOOTER_TITOLO__', esc(site.get('footer_titolo', '')))
         .replace('__CONTATTI__', contatti)
-        .replace('__TAIL_HTML__', tail_html)
+        .replace('__TAIL_HTML__', fixed_controls_html)
     )
 
 def write(path_str, html):
@@ -1454,15 +1495,38 @@ for i, l in enumerate(lavori):
     copy_assets(f"{C}/lavori/{l['slug']}", out_proj)
     generate_project_placeholders(out_proj, i + 1, l['meta'].get('titolo', f'Progetto {i+1}'), l['meta'].get('ruolo', 'Design'))
 
-# Landing
-cards_html = '\n'.join([
-    f"""<li class="card"><a href="lavori/{l['slug']}/">
-  {render_media(f"lavori/{l['slug']}/{l['meta'].get('cover', '')}", f"Anteprima di {l['meta'].get('titolo', '')}", width=1600, height=900, lazy=True)}
-  <h2>{esc(l['meta'].get('titolo', ''))}</h2>
-  <p>{esc(l['meta'].get('ruolo', ''))}{', ' + esc(l['meta'].get('anno')) if l['meta'].get('anno') else ''}</p>
-</a></li>"""
-    for l in lavori
+# Landing — WALLHACK Diagonal Stacked Project Slider
+def clean_desc(txt):
+    s = re.sub(r'[#*_`]', '', re.sub(r'\s+', ' ', txt or '')).strip()
+    return s[:170]
+
+total_lavori = len(lavori)
+slides_html = '\n'.join([
+    f"""<article class="wh-slide" data-slide-idx="{idx}" data-pos="{'active' if idx == 0 else ('next' if idx == 1 else 'far-next')}" data-title="{esc(l['meta'].get('titolo', ''))}" data-year="{esc(l['meta'].get('anno', '—') or '—')}" data-role="{esc(l['meta'].get('ruolo', '—') or '—')}" data-client="{esc(l['meta'].get('cliente', 'Studio') or 'Studio')}" data-desc="{esc(clean_desc(l.get('body', '')))}" data-href="lavori/{l['slug']}/" aria-hidden="{'false' if idx == 0 else 'true'}">
+  <div class="wh-peek-label" aria-hidden="true">
+    <span class="wh-peek-title">{esc(l['meta'].get('titolo', ''))}</span>
+    <span class="wh-peek-sub">{esc(l['meta'].get('ruolo', ''))}{' · ' + esc(l['meta'].get('anno')) if l['meta'].get('anno') else ''}</span>
+  </div>
+  <a class="wh-slide-frame" href="lavori/{l['slug']}/" aria-label="Apri {esc(l['meta'].get('titolo', ''))}">
+    {render_media(f"lavori/{l['slug']}/{l['meta'].get('cover', '')}", f"Anteprima di {l['meta'].get('titolo', '')}", width=1600, height=1000, lazy=idx > 2)}
+  </a>
+</article>"""
+    for idx, l in enumerate(lavori)
 ])
+
+index_items_html = '\n'.join([
+    f"""<li class="wh-index-item"><a href="lavori/{l['slug']}/">
+  {render_media(f"lavori/{l['slug']}/{l['meta'].get('cover', '')}", f"Anteprima di {l['meta'].get('titolo', '')}", width=1200, height=750, lazy=True)}
+  <div class="wh-index-meta">
+    <span class="wh-index-num">{idx + 1:02d}{' · ' + esc(l['meta'].get('anno')) if l['meta'].get('anno') else ''}</span>
+    <span class="wh-index-name">{esc(l['meta'].get('titolo', ''))}</span>
+    <span class="wh-index-role">{esc(l['meta'].get('ruolo', ''))}</span>
+  </div>
+</a></li>"""
+    for idx, l in enumerate(lavori)
+])
+
+first_proj = lavori[0] if lavori else {'slug': '', 'meta': {}, 'body': ''}
 
 asterisk_svg = """<svg class="titolo-asterisco" viewBox="0 0 84 86" aria-hidden="true">
   <g transform="translate(42, 43)">
@@ -1490,31 +1554,61 @@ titolo_lavori = home_conf.get('titolo_lavori', 'My Works') or 'My Works'
 
 poster_attr = f' poster="{esc(poster_hero)}"' if poster_hero else ''
 
-hero_reveal_html = f"""<div class="text-clip-reveal-root" id="textClipReveal" data-text="{esc(titolo_hero)}">
-  <div class="text-clip-sticky" id="textClipSticky">
-    <video class="text-clip-video" autoplay muted loop playsinline preload="auto"{poster_attr}>
+video_showcase_html = f"""<section class="wh-video-showcase" aria-label="Showreel">
+  <div class="wh-video-frame">
+    <video class="wh-video-el" autoplay muted loop playsinline preload="metadata"{poster_attr}>
       <source src="{esc(video_hero)}" type="video/mp4">
     </video>
   </div>
+</section>""" if video_hero else ''
+
+home_body = f"""<section class="wh-slider" id="whSlider" aria-label="Progetti in evidenza">
+  <div class="wh-slider-stage">
+    {slides_html}
+  </div>
+  <div class="wh-slider-bottom">
+    <div class="wh-pager" role="group" aria-label="Navigazione slider progetti">
+      <button type="button" class="wh-pager-btn" id="whPrevBtn" aria-label="Progetto precedente" disabled>&lsaquo;</button>
+      <span class="wh-pager-count" id="whPagerCount">1 of {total_lavori}</span>
+      <button type="button" class="wh-pager-btn" id="whNextBtn" aria-label="Progetto successivo"{' disabled' if total_lavori <= 1 else ''}>&rsaquo;</button>
+    </div>
+    <aside class="wh-spec-panel" aria-live="polite">
+      <h1 class="wh-spec-title" id="whSpecTitle">{esc(first_proj['meta'].get('titolo', ''))}</h1>
+      <div class="wh-spec-metrics">
+        <div class="wh-spec-metric"><span class="wh-spec-k">Year</span><span class="wh-spec-v" id="whSpecYear">{esc(first_proj['meta'].get('anno', '—') or '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">Role</span><span class="wh-spec-v" id="whSpecRole">{esc(first_proj['meta'].get('ruolo', '—') or '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">Client</span><span class="wh-spec-v" id="whSpecClient">{esc(first_proj['meta'].get('cliente', 'Studio') or 'Studio')}</span></div>
+      </div>
+      <p class="wh-spec-desc" id="whSpecDesc">{esc(clean_desc(first_proj.get('body', '')))}</p>
+      <div class="wh-spec-actions">
+        <a class="wh-btn wh-btn-filled" id="whSpecOpen" href="lavori/{first_proj['slug']}/">
+          <span>Open Project</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+{video_showcase_html}
+<div class="wh-index-drawer" id="whIndexDrawer" role="dialog" aria-modal="true" aria-label="Tutti i progetti">
+  <div class="wh-index-head">
+    <h2>{esc(titolo_lavori)}</h2>
+    <button type="button" class="wh-slider-pill" id="whIndexClose">Close &times;</button>
+  </div>
+  <ul class="wh-index-grid">
+    {index_items_html}
+  </ul>
 </div>"""
 
-home_body = f"""<div class="landing-titolo-wrap">
-  {asterisk_svg}
-  <h1 class="titolo-testo">{esc(titolo_lavori)}</h1>
-</div>
-<ul class="griglia">
-{cards_html}
-</ul>"""
-
 with open(f'{OUT}/index.html', 'w', encoding='utf-8') as f:
-    f.write(page(depth=0, current='home', desc=site.get('descrizione', ''), body=home_body, hero_html=hero_reveal_html))
+    f.write(page(depth=0, current='home', desc=site.get('descrizione', ''), body=home_body))
 
 anti_flicker = "<script>try{var r=false,n=performance.getEntriesByType('navigation')[0];if(n)r=(n.type==='reload');else if(performance.navigation)r=(performance.navigation.type===1);if(!r&&(sessionStorage.getItem('fatpix_skip_loader_once')==='1'||(document.referrer&&new URL(document.referrer).origin===window.location.origin&&sessionStorage.getItem('portfolio_loader_shown')))){document.documentElement.classList.add('skip-loader');}}catch(e){}</script>"
 loader_div = '<div id="loader" aria-hidden="true"><div class="loader-inner"><div class="loader-log" id="loaderLog"></div><div class="loader-barra"><div class="loader-fill" id="loaderFill"></div></div><p class="loader-pct" id="loaderPct">0%</p></div></div>'
 with open(f'{OUT}/index.html', 'r', encoding='utf-8') as f:
     home_html = f.read()
 
-home_html = home_html.replace('class="pagina-home hero-under-header">', 'class="pagina-home hero-under-header">' + anti_flicker + loader_div).replace('</body>', '<script src="loader.js?v=3.3"></script></body>')
+home_html = home_html.replace('class="pagina-home">', 'class="pagina-home">' + anti_flicker + loader_div).replace('</body>', '<script src="loader.js?v=3.3"></script></body>')
 with open(f'{OUT}/index.html', 'w', encoding='utf-8') as f:
     f.write(home_html)
 
@@ -1691,13 +1785,6 @@ for i, l in enumerate(lavori):
       <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
     </div>
     {stepper_html}
-  </div>
-  <div class="figma-dock-theme">
-    <button type="button" class="figma-theme-btn" id="figmaThemeToggle" role="switch" aria-checked="true" aria-label="Toggle light and dark theme" title="Dark mode (click for Light)">
-      <span class="figma-theme-led" aria-hidden="true"></span>
-      <span class="figma-theme-text" id="figmaThemeLabel">Dark</span>
-      <span class="figma-theme-track" aria-hidden="true"><span class="figma-theme-knob"></span></span>
-    </button>
   </div>
 </div>""" if (showcase_items or is_phone_3d) else ''
 

@@ -155,3 +155,56 @@ collections:
             fields:
               - { name: "etichetta", label: "Nome Social", widget: "string" }
               - { name: "url", label: "URL Profilo", widget: "string" }
+
+  - name: "linktree"
+    label: "Linktree Instagram"
+    files:
+      - name: "links"
+        label: "Link & Sezioni (/links/)"
+        file: "src/static/links/data.json"
+        format: "json"
+        fields:
+          - { name: "pageTitle", label: "Titolo Scheda Browser", widget: "string", default: "Fatpix — Links" }
+          - name: "head3d"
+            label: "01 · Testa 3D & Apertura"
+            widget: "object"
+            fields:
+              - { name: "enabled", label: "Mostra Testa 3D", widget: "boolean", default: true }
+              - { name: "autoSpeed", label: "Velocità rotazione (es. 0.004)", widget: "number", value_type: "float", default: 0.004, min: 0, max: 0.02, step: 0.001 }
+              - name: "topSpace"
+                label: "Spazio sopra la testa"
+                widget: "select"
+                default: "clamp(3rem, 8vh, 4.5rem)"
+                options:
+                  - { label: "Compatto (1.5rem)", value: "1.5rem" }
+                  - { label: "Medio (5vh)", value: "clamp(2rem, 5vh, 3rem)" }
+                  - { label: "Ampio (8vh)", value: "clamp(3rem, 8vh, 4.5rem)" }
+                  - { label: "Extra (11vh)", value: "clamp(4rem, 11vh, 6rem)" }
+              - name: "bottomSpace"
+                label: "Spazio sotto la testa"
+                widget: "select"
+                default: "clamp(2.5rem, 7vh, 4rem)"
+                options:
+                  - { label: "Compatto (1rem)", value: "1rem" }
+                  - { label: "Medio (4.5vh)", value: "clamp(1.75rem, 4.5vh, 2.5rem)" }
+                  - { label: "Ampio (7vh)", value: "clamp(2.5rem, 7vh, 4rem)" }
+                  - { label: "Extra (10vh)", value: "clamp(3.5rem, 10vh, 5.5rem)" }
+          - name: "links"
+            label: "02 · Lista Link"
+            widget: "list"
+            summary: "{{fields.title}} — {{fields.url}}"
+            fields:
+              - { name: "title", label: "Titolo", widget: "string" }
+              - { name: "url", label: "URL (https://... o mailto:...)", widget: "string" }
+              - { name: "cursor", label: "Badge cursore desktop", widget: "string", required: false, default: "OPEN ↗" }
+              - { name: "copyValue", label: "Testo per tasto COPY (opzionale)", widget: "string", required: false }
+              - { name: "featured", label: "Card in evidenza (bianca)", widget: "boolean", default: false }
+              - { name: "enabled", label: "Visibile", widget: "boolean", default: true }
+          - name: "footer"
+            label: "03 · Footer"
+            widget: "object"
+            fields:
+              - { name: "enabled", label: "Mostra Footer", widget: "boolean", default: true }
+              - { name: "leftText", label: "Testo sinistra (es. THX)", widget: "string", default: "THX" }
+              - { name: "rightText", label: "Testo destra (es. FATPIX)", widget: "string", default: "FATPIX" }
+              - { name: "showLine", label: "Mostra linea rossa centrale", widget: "boolean", default: true }
