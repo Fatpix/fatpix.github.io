@@ -3954,5 +3954,208 @@ body.pagina-chi-sono .titolo-asterisco rect {
   }
 }
 
+/* ── Prototype: Home-DNA Boxless Project Detail (progetto-01 only) ───── */
+.progetto-dettaglio.is-proto-open {
+  gap: clamp(3rem, 5.5vw, 4.75rem);
+  max-width: none;
+  margin: 0;
+}
+
+/* Remove all legacy Figma UI chrome */
+.progetto-dettaglio.is-proto-open .figma-topbar,
+.progetto-dettaglio.is-proto-open .figma-inspector-head,
+.progetto-dettaglio.is-proto-open .figma-frame-head,
+.progetto-dettaglio.is-proto-open .figma-section-bar,
+.progetto-dettaglio.is-proto-open .figma-handle {
+  display: none !important;
+}
+
+.progetto-dettaglio.is-proto-open .figma-frame-body {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+
+/* Hero split mirroring Home: large visual left + open metadata bottom-right */
+.progetto-dettaglio.is-proto-open .progetto-testata-griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 22.5rem);
+  column-gap: clamp(2rem, 4.5vw, 4.25rem);
+  align-items: end;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-hero-media img,
+.progetto-dettaglio.is-proto-open .progetto-hero-media video {
+  border: 0;
+  border-radius: 4px;
+  box-shadow:
+    0 24px 54px rgba(14, 14, 14, 0.14),
+    0 4px 14px rgba(14, 14, 14, 0.06);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-hero-media img,
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-hero-media video {
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52);
+}
+
+.progetto-dettaglio.is-proto-open .figma-inspector-panel {
+  gap: 0;
+}
+
+/* Exact Home spec typography — zero box, zero border, zero lines */
+.progetto-dettaglio.is-proto-open .progetto-meta,
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta > div {
+  padding: 0;
+  border: 0 !important;
+  gap: 0.22rem;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta .progetto-meta-title {
+  grid-column: 1 / -1;
+  margin-bottom: 0.35rem;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta .progetto-meta-title dt {
+  display: none;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta .progetto-meta-title h1 {
+  font-family: var(--font-wh-heading);
+  font-size: clamp(1.9rem, 2.8vw, 2.65rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta .progetto-meta-role,
+.progetto-dettaglio.is-proto-open .progetto-meta .progetto-meta-team {
+  grid-column: 1 / -1;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-family: var(--font-wh-body);
+  font-size: 0.65rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(14, 14, 14, 0.56);
+}
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-meta dt {
+  color: rgba(249, 249, 249, 0.56);
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta > div:hover .dm-metric {
+  color: var(--colore-hover);
+  opacity: 1;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-meta dd {
+  font-family: var(--font-wh-heading);
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.28;
+  color: #0e0e0e;
+  margin: 0;
+}
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-meta dd {
+  color: #f9f9f9;
+}
+
+/* Intro: concept left + brief right matching Home proportions, open & line-free */
+.progetto-dettaglio.is-proto-open .progetto-intro-griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 22.5rem);
+  column-gap: clamp(2rem, 4.5vw, 4.25rem);
+  align-items: start;
+}
+
+.progetto-dettaglio.is-proto-open .figma-note,
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .figma-note {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 0.9rem;
+}
+
+.progetto-dettaglio.is-proto-open .progetto-testo p {
+  font-family: var(--font-wh-body);
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.58;
+  color: rgba(14, 14, 14, 0.82);
+}
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-testo p {
+  color: rgba(249, 249, 249, 0.82);
+}
+
+.progetto-dettaglio.is-proto-open .progetto-concept-media img,
+.progetto-dettaglio.is-proto-open .progetto-concept-media video {
+  border: 0;
+  border-radius: 4px;
+  box-shadow:
+    0 20px 44px rgba(14, 14, 14, 0.1),
+    0 4px 12px rgba(14, 14, 14, 0.05);
+  width: 100%;
+}
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-concept-media img,
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .progetto-concept-media video,
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .showcase-h-media {
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+}
+
+/* Floating 3D Phone directly on the open canvas */
+.progetto-dettaglio.is-proto-open .phone-3d-stage-box,
+body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .phone-3d-stage-box {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Borderless gallery images with subtle Home shadow */
+.progetto-dettaglio.is-proto-open .showcase-h-media {
+  border: 0 !important;
+  border-radius: 4px;
+  box-shadow:
+    0 20px 46px rgba(14, 14, 14, 0.12),
+    0 4px 12px rgba(14, 14, 14, 0.05);
+}
+
+.progetto-dettaglio.is-proto-open .sequenza {
+  border: 0 !important;
+  padding-top: 0;
+}
+
+@media (max-width: 62rem) {
+  .progetto-dettaglio.is-proto-open .progetto-testata-griglia,
+  .progetto-dettaglio.is-proto-open .progetto-intro-griglia {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+}
+
 
 

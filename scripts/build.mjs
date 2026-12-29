@@ -371,11 +371,13 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
     `<a href="mailto:${esc(site.email)}">${esc(site.etichetta_email || 'Contattami')}</a>`
   ].join('<span class="linea linea-corta" aria-hidden="true"></span>');
   const extraBody = current === 'progetto' ? `<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>` : '';
-  const initBg = current === 'chi-sono' ? '#000000' : '#f9f9f9';
+  const initBg = current === 'chi-sono' ? '#000000' : (current === 'progetto' ? '#0e0e0e' : '#f9f9f9');
   const bodyCls = current ? ` class="pagina-${current}"` : '';
-  const projectThemeSync = current !== 'chi-sono'
-    ? `\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){document.body.classList.add('${current === 'progetto' ? 'figma-dark' : 'wh-dark'}');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}catch(e){}})();</script>`
-    : '';
+  const projectThemeSync = current === 'progetto'
+    ? `\n<script>(function(){try{var t=localStorage.getItem('fatpix_project_theme_v4');if(t!=='light'){document.body.classList.add('figma-dark');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}catch(e){document.body.classList.add('figma-dark');}})();</script>`
+    : (current !== 'chi-sono'
+      ? `\n<script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){document.body.classList.add('wh-dark');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}catch(e){}})();</script>`
+      : '');
   const fixedControlsHtml = current !== 'chi-sono'
     ? `<div class="wh-fixed-controls" id="whFixedControls">
   ${tail_html}
@@ -408,7 +410,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.3">
-<link rel="stylesheet" href="${p}css/style.css?v=5.52">
+<link rel="stylesheet" href="${p}css/style.css?v=5.56">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -795,6 +797,8 @@ ${fixedControlsHtml}
   if (whThemeBtn) {
     var isProjectPage = document.body.classList.contains('pagina-progetto');
     var themeCls = isProjectPage ? 'figma-dark' : 'wh-dark';
+    var themeKey = isProjectPage ? 'fatpix_project_theme_v4' : 'fatpix_project_theme_v3';
+    var defaultTheme = isProjectPage ? 'dark' : 'light';
     var applyGlobalTheme = function(mode, persist) {
       var isDark = mode === 'dark';
       document.body.classList.toggle(themeCls, isDark);
@@ -805,11 +809,11 @@ ${fixedControlsHtml}
       whThemeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
       if (whThemeLabel) whThemeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme_v3', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem(themeKey, isDark ? 'dark' : 'light'); } catch (e) {}
       }
     };
-    var savedGlobalTheme = 'light';
-    try { savedGlobalTheme = localStorage.getItem('fatpix_project_theme_v3') || 'light'; } catch (e) {}
+    var savedGlobalTheme = defaultTheme;
+    try { savedGlobalTheme = localStorage.getItem(themeKey) || defaultTheme; } catch (e) {}
     applyGlobalTheme(savedGlobalTheme === 'dark' ? 'dark' : 'light', false);
     whThemeBtn.addEventListener('click', function() {
       var nextDark = !document.body.classList.contains(themeCls);
@@ -1656,12 +1660,16 @@ lavori.forEach((l, i) => {
   ${nextCard}
 </nav>`;
 
+  const dmIcoYear = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.55"/><circle cx="6" cy="2" r="1.55"/><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="2" r="1.55"/><circle cx="26" cy="2" r="1.55"/><circle cx="2" cy="6" r="1.55"/><circle cx="26" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="18" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="2" cy="18" r="1.55"/><circle cx="26" cy="18" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="22" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/><circle cx="22" cy="22" r="1.55"/><circle cx="26" cy="22" r="1.55"/></svg>';
+  const dmIcoClient = '<svg class="dm-icon dm-metric" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="6" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="10" cy="18" r="1.55"/><circle cx="14" cy="18" r="1.55"/><circle cx="18" cy="18" r="1.55"/><circle cx="22" cy="22" r="1.55"/></svg>';
+  const dmIcoRole = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="14" cy="2" r="1.55"/><circle cx="10" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="22" cy="18" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/></svg>';
+  const dmIcoTeam = '<svg class="dm-icon dm-metric" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.55"/><circle cx="10" cy="4" r="1.55"/><circle cx="18" cy="4" r="1.55"/><circle cx="22" cy="4" r="1.55"/><circle cx="6" cy="8" r="1.55"/><circle cx="10" cy="8" r="1.55"/><circle cx="18" cy="8" r="1.55"/><circle cx="22" cy="8" r="1.55"/><circle cx="2" cy="16" r="1.55"/><circle cx="6" cy="12" r="1.55"/><circle cx="10" cy="12" r="1.55"/><circle cx="14" cy="16" r="1.55"/><circle cx="18" cy="12" r="1.55"/><circle cx="22" cy="12" r="1.55"/><circle cx="26" cy="16" r="1.55"/></svg>';
   const metaItems = [
     m.titolo ? `<div class="progetto-meta-title"><dt>Project</dt><dd><h1>${esc(m.titolo)}</h1></dd></div>` : '',
-    m.anno ? `<div class="progetto-meta-year"><dt>Year</dt><dd>${esc(m.anno)}</dd></div>` : '',
-    m.ruolo ? `<div><dt>Role</dt><dd>${esc(m.ruolo)}</dd></div>` : '',
-    m.team ? `<div><dt>Team</dt><dd>${esc(m.team)}</dd></div>` : '',
-    m.cliente ? `<div><dt>Client</dt><dd>${esc(m.cliente)}</dd></div>` : ''
+    m.anno ? `<div class="progetto-meta-year"><dt>${dmIcoYear}<span>Year</span></dt><dd>${esc(m.anno)}</dd></div>` : '',
+    m.cliente ? `<div class="progetto-meta-client"><dt>${dmIcoClient}<span>Client</span></dt><dd>${esc(m.cliente)}</dd></div>` : '',
+    m.ruolo ? `<div class="progetto-meta-role"><dt>${dmIcoRole}<span>Role</span></dt><dd>${esc(m.ruolo)}</dd></div>` : '',
+    m.team ? `<div class="progetto-meta-team"><dt>${dmIcoTeam}<span>Team</span></dt><dd>${esc(m.team)}</dd></div>` : ''
   ].filter(Boolean).join('\n');
 
   const frameHandles = `<span class="figma-handle tl" aria-hidden="true"></span><span class="figma-handle tr" aria-hidden="true"></span><span class="figma-handle bl" aria-hidden="true"></span><span class="figma-handle br" aria-hidden="true"></span>`;
@@ -1768,7 +1776,7 @@ lavori.forEach((l, i) => {
   </div>
 </div>` : '';
 
-  const detailBody = `<article class="progetto-dettaglio figma-workspace">
+  const detailBody = `<article class="progetto-dettaglio figma-workspace is-proto-open">
 <div class="figma-topbar" aria-label="Workspace status">
   <div class="figma-topbar-left">
     <span class="figma-dot" aria-hidden="true"></span>

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/tokens.css?v=3.3">
-<link rel="stylesheet" href="css/style.css?v=5.52">
+<link rel="stylesheet" href="css/style.css?v=5.56">
 </head>
 <body class="pagina-home"><script>try{var r=false,n=performance.getEntriesByType('navigation')[0];if(n)r=(n.type==='reload');else if(performance.navigation)r=(performance.navigation.type===1);if(!r&&(sessionStorage.getItem('fatpix_skip_loader_once')==='1'||(document.referrer&&new URL(document.referrer).origin===window.location.origin&&sessionStorage.getItem('portfolio_loader_shown')))){document.documentElement.classList.add('skip-loader');}}catch(e){}</script><div id="loader" aria-hidden="true"><div class="loader-inner"><div class="loader-log" id="loaderLog"></div><div class="loader-barra"><div class="loader-fill" id="loaderFill"></div></div><p class="loader-pct" id="loaderPct">0%</p></div></div>
 <script>(function(){try{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){document.body.classList.add('wh-dark');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}catch(e){}})();</script>
@@ -625,6 +625,8 @@
   if (whThemeBtn) {
     var isProjectPage = document.body.classList.contains('pagina-progetto');
     var themeCls = isProjectPage ? 'figma-dark' : 'wh-dark';
+    var themeKey = isProjectPage ? 'fatpix_project_theme_v4' : 'fatpix_project_theme_v3';
+    var defaultTheme = isProjectPage ? 'dark' : 'light';
     var applyGlobalTheme = function(mode, persist) {
       var isDark = mode === 'dark';
       document.body.classList.toggle(themeCls, isDark);
@@ -635,11 +637,11 @@
       whThemeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
       if (whThemeLabel) whThemeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme_v3', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem(themeKey, isDark ? 'dark' : 'light'); } catch (e) {}
       }
     };
-    var savedGlobalTheme = 'light';
-    try { savedGlobalTheme = localStorage.getItem('fatpix_project_theme_v3') || 'light'; } catch (e) {}
+    var savedGlobalTheme = defaultTheme;
+    try { savedGlobalTheme = localStorage.getItem(themeKey) || defaultTheme; } catch (e) {}
     applyGlobalTheme(savedGlobalTheme === 'dark' ? 'dark' : 'light', false);
     whThemeBtn.addEventListener('click', function() {
       var nextDark = !document.body.classList.contains(themeCls);

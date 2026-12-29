@@ -350,13 +350,14 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 
     extra_body = '<div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div><div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true"><button type="button" class="lightbox-chiudi" aria-label="Chiudi visualizzazione a schermo pieno">x</button><img class="lightbox-img" src="" alt="" style="display:none;"><video class="lightbox-video" src="" autoplay loop muted playsinline controls style="display:none;"></video></div>' if current == 'progetto' else ''
 
-    theme_color = '#000000' if current == 'chi-sono' else '#f9f9f9'
+    theme_color = '#000000' if current == 'chi-sono' else ('#0e0e0e' if current == 'progetto' else '#f9f9f9')
     theme_cls = 'figma-dark' if current == 'progetto' else 'wh-dark'
-    project_theme_sync = (
-        f"""\n<script>(function(){{try{{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){{document.body.classList.add('{theme_cls}');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}}}catch(e){{}}}})();</script>"""
-        if current != 'chi-sono'
-        else ''
-    )
+    if current == 'progetto':
+        project_theme_sync = f"""\n<script>(function(){{try{{var t=localStorage.getItem('fatpix_project_theme_v4');if(t!=='light'){{document.body.classList.add('figma-dark');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}}}catch(e){{document.body.classList.add('figma-dark');}}}})();</script>"""
+    elif current != 'chi-sono':
+        project_theme_sync = f"""\n<script>(function(){{try{{if(localStorage.getItem('fatpix_project_theme_v3')==='dark'){{document.body.classList.add('{theme_cls}');document.documentElement.style.backgroundColor='#0e0e0e';var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content','#0e0e0e');}}}}catch(e){{}}}})();</script>"""
+    else:
+        project_theme_sync = ''
     fixed_controls_html = (
         f"""<div class="wh-fixed-controls" id="whFixedControls">
   {tail_html}
@@ -391,7 +392,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.3">
-<link rel="stylesheet" href="__P__css/style.css?v=5.52">
+<link rel="stylesheet" href="__P__css/style.css?v=5.56">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -773,6 +774,8 @@ __TAIL_HTML__
   if (whThemeBtn) {
     var isProjectPage = document.body.classList.contains('pagina-progetto');
     var themeCls = isProjectPage ? 'figma-dark' : 'wh-dark';
+    var themeKey = isProjectPage ? 'fatpix_project_theme_v4' : 'fatpix_project_theme_v3';
+    var defaultTheme = isProjectPage ? 'dark' : 'light';
     var applyGlobalTheme = function(mode, persist) {
       var isDark = mode === 'dark';
       document.body.classList.toggle(themeCls, isDark);
@@ -783,11 +786,11 @@ __TAIL_HTML__
       whThemeBtn.setAttribute('title', isDark ? 'Dark mode (click for Light)' : 'Light mode (click for Dark)');
       if (whThemeLabel) whThemeLabel.textContent = isDark ? 'Dark' : 'Light';
       if (persist) {
-        try { localStorage.setItem('fatpix_project_theme_v3', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem(themeKey, isDark ? 'dark' : 'light'); } catch (e) {}
       }
     };
-    var savedGlobalTheme = 'light';
-    try { savedGlobalTheme = localStorage.getItem('fatpix_project_theme_v3') || 'light'; } catch (e) {}
+    var savedGlobalTheme = defaultTheme;
+    try { savedGlobalTheme = localStorage.getItem(themeKey) || defaultTheme; } catch (e) {}
     applyGlobalTheme(savedGlobalTheme === 'dark' ? 'dark' : 'light', false);
     whThemeBtn.addEventListener('click', function() {
       var nextDark = !document.body.classList.contains(themeCls);
@@ -1682,18 +1685,23 @@ for i, l in enumerate(lavori):
   {next_link}
 </nav>"""
 
-    # Metadata
+    # Metadata (with Home dot-matrix icons inline on all project pages)
+    is_proto = True
+    dm_ico_year = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.55"/><circle cx="6" cy="2" r="1.55"/><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="2" r="1.55"/><circle cx="26" cy="2" r="1.55"/><circle cx="2" cy="6" r="1.55"/><circle cx="26" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="18" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="2" cy="18" r="1.55"/><circle cx="26" cy="18" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="22" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/><circle cx="22" cy="22" r="1.55"/><circle cx="26" cy="22" r="1.55"/></svg>' if is_proto else ''
+    dm_ico_client = '<svg class="dm-icon dm-metric" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="6" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="10" cy="18" r="1.55"/><circle cx="14" cy="18" r="1.55"/><circle cx="18" cy="18" r="1.55"/><circle cx="22" cy="22" r="1.55"/></svg>' if is_proto else ''
+    dm_ico_role = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="14" cy="2" r="1.55"/><circle cx="10" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="22" cy="18" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/></svg>' if is_proto else ''
+    dm_ico_team = '<svg class="dm-icon dm-metric" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.55"/><circle cx="10" cy="4" r="1.55"/><circle cx="18" cy="4" r="1.55"/><circle cx="22" cy="4" r="1.55"/><circle cx="6" cy="8" r="1.55"/><circle cx="10" cy="8" r="1.55"/><circle cx="18" cy="8" r="1.55"/><circle cx="22" cy="8" r="1.55"/><circle cx="2" cy="16" r="1.55"/><circle cx="6" cy="12" r="1.55"/><circle cx="10" cy="12" r="1.55"/><circle cx="14" cy="16" r="1.55"/><circle cx="18" cy="12" r="1.55"/><circle cx="22" cy="12" r="1.55"/><circle cx="26" cy="16" r="1.55"/></svg>' if is_proto else ''
     meta_items = []
     if m.get('titolo'):
         meta_items.append(f'<div class="progetto-meta-title"><dt>Project</dt><dd><h1>{esc(m["titolo"])}</h1></dd></div>')
     if m.get('anno'):
-        meta_items.append(f'<div class="progetto-meta-year"><dt>Year</dt><dd>{esc(m["anno"])}</dd></div>')
-    if m.get('ruolo'):
-        meta_items.append(f'<div><dt>Role</dt><dd>{esc(m["ruolo"])}</dd></div>')
-    if m.get('team'):
-        meta_items.append(f'<div><dt>Team</dt><dd>{esc(m["team"])}</dd></div>')
+        meta_items.append(f'<div class="progetto-meta-year"><dt>{dm_ico_year}<span>Year</span></dt><dd>{esc(m["anno"])}</dd></div>')
     if m.get('cliente'):
-        meta_items.append(f'<div><dt>Client</dt><dd>{esc(m["cliente"])}</dd></div>')
+        meta_items.append(f'<div class="progetto-meta-client"><dt>{dm_ico_client}<span>Client</span></dt><dd>{esc(m["cliente"])}</dd></div>')
+    if m.get('ruolo'):
+        meta_items.append(f'<div class="progetto-meta-role"><dt>{dm_ico_role}<span>Role</span></dt><dd>{esc(m["ruolo"])}</dd></div>')
+    if m.get('team'):
+        meta_items.append(f'<div class="progetto-meta-team"><dt>{dm_ico_team}<span>Team</span></dt><dd>{esc(m["team"])}</dd></div>')
     meta_html = '\n'.join(meta_items)
 
     # Modular media
@@ -1890,7 +1898,7 @@ for i, l in enumerate(lavori):
   </div>
 </div>""" if (showcase_items or is_phone_3d) else ''
 
-    detail_body = f"""<article class="progetto-dettaglio figma-workspace">
+    detail_body = f"""<article class="progetto-dettaglio figma-workspace is-proto-open">
 <div class="figma-topbar" aria-label="Workspace status">
   <div class="figma-topbar-left">
     <span class="figma-dot" aria-hidden="true"></span>
