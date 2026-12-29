@@ -391,7 +391,7 @@ def page(depth=0, title='', desc='', current='', body='', root=False, back=False
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="__P__css/tokens.css?v=3.3">
-<link rel="stylesheet" href="__P__css/style.css?v=5.45">
+<link rel="stylesheet" href="__P__css/style.css?v=5.52">
 </head>
 <body__BODY_CLASS__>__PROJECT_THEME_SYNC__
 __PAGE_LOADER_HTML__
@@ -1607,15 +1607,15 @@ home_body = f"""<section class="wh-slider" id="whSlider" aria-label="Progetti in
     <aside class="wh-spec-panel" aria-live="polite">
       <h1 class="wh-spec-title" id="whSpecTitle">{esc(first_proj['meta'].get('titolo', ''))}</h1>
       <div class="wh-spec-metrics">
-        <div class="wh-spec-metric"><span class="wh-spec-k">Year</span><span class="wh-spec-v" id="whSpecYear">{esc(first_proj['meta'].get('anno', '—') or '—')}</span></div>
-        <div class="wh-spec-metric"><span class="wh-spec-k">Role</span><span class="wh-spec-v" id="whSpecRole">{esc(first_proj['meta'].get('ruolo', '—') or '—')}</span></div>
-        <div class="wh-spec-metric"><span class="wh-spec-k">Client</span><span class="wh-spec-v" id="whSpecClient">{esc(first_proj['meta'].get('cliente', 'Studio') or 'Studio')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k"><svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.55"/><circle cx="6" cy="2" r="1.55"/><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="2" r="1.55"/><circle cx="26" cy="2" r="1.55"/><circle cx="2" cy="6" r="1.55"/><circle cx="26" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="18" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="2" cy="18" r="1.55"/><circle cx="26" cy="18" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="22" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/><circle cx="22" cy="22" r="1.55"/><circle cx="26" cy="22" r="1.55"/></svg><span>Year</span></span><span class="wh-spec-v" id="whSpecYear">{esc(first_proj['meta'].get('anno', '—') or '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k"><svg class="dm-icon dm-metric" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="6" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="10" cy="18" r="1.55"/><circle cx="14" cy="18" r="1.55"/><circle cx="18" cy="18" r="1.55"/><circle cx="22" cy="22" r="1.55"/></svg><span>Client</span></span><span class="wh-spec-v" id="whSpecClient">{esc(first_proj['meta'].get('cliente', 'Studio') or 'Studio')}</span></div>
+        <div class="wh-spec-metric is-wide"><span class="wh-spec-k"><svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="14" cy="2" r="1.55"/><circle cx="10" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="22" cy="18" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/></svg><span>Role</span></span><span class="wh-spec-v" id="whSpecRole">{esc(first_proj['meta'].get('ruolo', '—') or '—')}</span></div>
       </div>
       <p class="wh-spec-desc" id="whSpecDesc">{esc(clean_desc(first_proj.get('body', '')))}</p>
       <div class="wh-spec-actions">
         <a class="wh-btn wh-btn-filled" id="whSpecOpen" href="lavori/{first_proj['slug']}/">
           <span>Open Project</span>
-          <span aria-hidden="true">&rarr;</span>
+          <svg class="dm-icon dm-arrow" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="22" cy="14" r="1.55"/><circle cx="18" cy="18" r="1.55"/></svg>
         </a>
       </div>
     </aside>
@@ -1660,10 +1660,11 @@ for i, l in enumerate(lavori):
             return f'<video src="{src}" autoplay loop muted playsinline preload="metadata" data-pixel-player-init="true" aria-hidden="true"></video>'
         return f'<img src="{src}" alt="" loading="lazy" decoding="async">'
 
+    dm_seq_arrow = '<svg class="dm-icon dm-seq-arrow" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="22" cy="14" r="1.55"/><circle cx="18" cy="18" r="1.55"/></svg>'
     prev_link = f"""<a class="sequenza-item is-prev" href="../{prev_l["slug"]}/">
     <div class="sequenza-text">
       <div class="sequenza-meta"><span>Previous</span></div>
-      <div class="sequenza-name"><span class="sequenza-arrow" aria-hidden="true">←</span><span>{esc(prev_l["meta"]["titolo"])}</span></div>
+      <div class="sequenza-name"><span class="sequenza-arrow" aria-hidden="true">{dm_seq_arrow}</span><span>{esc(prev_l["meta"]["titolo"])}</span></div>
       {f'<div class="sequenza-role">{esc(prev_l["meta"]["ruolo"])}</div>' if prev_l["meta"].get("ruolo") else ''}
     </div>
     <div class="sequenza-thumb" aria-hidden="true">{render_seq_media(prev_l)}</div>
@@ -1672,7 +1673,7 @@ for i, l in enumerate(lavori):
     <div class="sequenza-thumb" aria-hidden="true">{render_seq_media(next_l)}</div>
     <div class="sequenza-text">
       <div class="sequenza-meta"><span>Next</span></div>
-      <div class="sequenza-name"><span>{esc(next_l["meta"]["titolo"])}</span><span class="sequenza-arrow" aria-hidden="true">→</span></div>
+      <div class="sequenza-name"><span>{esc(next_l["meta"]["titolo"])}</span><span class="sequenza-arrow" aria-hidden="true">{dm_seq_arrow}</span></div>
       {f'<div class="sequenza-role">{esc(next_l["meta"]["ruolo"])}</div>' if next_l["meta"].get("ruolo") else ''}
     </div>
   </a>""" if next_l else '<span class="sequenza-vuoto" aria-hidden="true"></span>'
@@ -1779,8 +1780,77 @@ for i, l in enumerate(lavori):
     is_phone_3d = (raw_show_3d in ('true', 'yes', '1')) if raw_show_3d else (str(m.get('demo_3d', '')).strip().lower() == 'phone')
     screen_src = str(m.get('schermo_telefono_3d', '')).strip()
     screen_attr = f' data-phone-screen="{esc(screen_src)}"' if screen_src else ''
+    def dm_svg(rows, cls='dm-icon'):
+        h = len(rows)
+        w = len(rows[0])
+        cell = 4
+        r = 1.55
+        circles = ''.join(
+            f'<circle cx="{c*cell+cell/2:.1f}" cy="{row_i*cell+cell/2:.1f}" r="{r}"/>'
+            for row_i, row in enumerate(rows)
+            for c, ch in enumerate(row) if ch == '#'
+        )
+        return f'<svg class="{cls}" viewBox="0 0 {w*cell} {h*cell}" fill="currentColor" aria-hidden="true">{circles}</svg>'
+
+    dm_grid_icon = dm_svg([
+        '#.#.#',
+        '.....',
+        '#.#.#',
+        '.....',
+        '#.#.#',
+    ], 'dm-icon dm-grid')
+    dm_arrow_icon = dm_svg([
+        '....#..',
+        '.....#.',
+        '#######',
+        '.....#.',
+        '....#..',
+    ], 'dm-icon dm-arrow')
+    dm_scroll_icon = dm_svg([
+        '..#..',
+        '.###.',
+        '#.#.#',
+        '..#..',
+        '..#..',
+        '#.#.#',
+        '.###.',
+        '..#..',
+    ], 'dm-icon dm-scroll')
+    dm_pin_icon = dm_svg([
+        '.###.',
+        '#...#',
+        '#.#.#',
+        '#...#',
+        '.#.#.',
+        '..#..',
+    ], 'dm-icon dm-pin')
+    dm_year_icon = dm_svg([
+        '#######',
+        '#.....#',
+        '#.###.#',
+        '#.#.#.#',
+        '#.#.#.#',
+        '#######',
+    ], 'dm-icon dm-metric')
+    dm_role_icon = dm_svg([
+        '..###..',
+        '.#...#.',
+        '..###..',
+        '.......',
+        '.#####.',
+        '#.....#',
+    ], 'dm-icon dm-metric')
+    dm_client_icon = dm_svg([
+        '#######',
+        '#.#.#.#',
+        '#.....#',
+        '#.###.#',
+        '#.#.#.#',
+        '#######',
+    ], 'dm-icon dm-metric')
+
     phone_3d_html = f"""<section class="phone-3d-frame figma-frame" data-frame-name="3D Hardware Showcase" aria-label="Modello 3D interattivo">
-  <div class="figma-frame-head"><span class="figma-frame-name"># 3d-hardware-showcase · Scroll o trascina</span><span class="figma-frame-dims" data-frame-dims>3D</span></div>
+  <div class="figma-frame-head"><span class="figma-frame-name dm-inline-label">{dm_scroll_icon}<span>3d-hardware-showcase · Scroll o trascina</span></span><span class="figma-frame-dims" data-frame-dims>3D</span></div>
   <div class="figma-frame-body phone-3d-stage-box">
     <div class="phone-3d-mount" data-phone-3d{screen_attr}></div>
     {frame_handles}
@@ -1814,7 +1884,7 @@ for i, l in enumerate(lavori):
     dock_html = f"""<div class="figma-dock" id="figmaDock" role="toolbar" aria-label="Workspace controls">
   <div class="figma-dock-main">
     <div class="figma-dock-group">
-      <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">#</span><span>Grid</span></button>
+      <button type="button" class="figma-tool attivo" data-toggle="grid" title="Toggle Dot Grid (G)"><span class="figma-key">{dm_grid_icon}</span><span>Grid</span></button>
     </div>
     {stepper_html}
   </div>
@@ -1995,9 +2065,9 @@ term_updated = esc(str(term_conf.get('terminale_aggiornamento') or about['meta']
 term_note_raw = str(term_conf.get('terminale_nota') or about['meta'].get('terminale_nota') or '').strip()
 
 term_meta_html = f"""<div class="mac-terminal-meta">
-        {f'<span class="mac-terminal-title">{term_title}</span>' if term_title else '<span></span>'}
-        {f'<span class="mac-terminal-badge">{term_updated}</span>' if term_updated else ''}
-      </div>""" if (term_title or term_updated) else ''
+        <span class="mac-terminal-title">{term_title if term_title else 'FATPIX_TERMINAL V1.0.0'}</span>
+        {f'<span class="mac-terminal-badge">STATUS: {term_updated}</span>' if term_updated else ''}
+      </div>"""
 term_text_html = f'<div class="mac-terminal-text">\n{paras(term_note_raw)}\n        </div>' if term_note_raw else ''
 
 terminal_section_html = f"""  <section class="about-terminal-sezione" id="terminalSection" aria-label="Aggiornamenti e sperimentazioni attuali">
@@ -2005,14 +2075,13 @@ terminal_section_html = f"""  <section class="about-terminal-sezione" id="termin
       {term_meta_html}
       <div class="mac-terminal-body">
         <div class="mac-terminal-prompt">
-          <span class="term-user">fatpix</span>
-          <span class="term-sym">%</span>
+          <span class="term-tag-red">[LOG]</span>
           <span class="term-cmd">{term_command}</span>
         </div>
         {term_text_html}
         <div class="mac-terminal-footer-line">
-          <span class="term-user">fatpix</span>
-          <span class="term-sym">%</span>
+          <span class="term-tag-muted">[INFO]</span>
+          <span>FATPIX &middot; READY</span>
           <span class="term-cursor" aria-hidden="true"></span>
         </div>
       </div>
@@ -2476,7 +2545,7 @@ about_body = f"""<article class="about-sezione">
       </div>
       
       <div class="about-location">
-        <span>Located</span>
+        <span class="dm-inline-label"><svg class="dm-icon dm-pin" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="2" r="1.55"/><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="2" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="18" cy="14" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="14" cy="18" r="1.55"/><circle cx="10" cy="22" r="1.55"/></svg><span>Located</span></span>
         <span class="linea-rossa-flex" aria-hidden="true"></span>
         <span>{location}</span>
       </div>

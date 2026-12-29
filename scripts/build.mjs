@@ -408,7 +408,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.3">
-<link rel="stylesheet" href="${p}css/style.css?v=5.45">
+<link rel="stylesheet" href="${p}css/style.css?v=5.52">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -1638,7 +1638,7 @@ lavori.forEach((l, i) => {
   const prevCard = prev ? `<a class="sequenza-item is-prev" href="../${prev.slug}/">
     <div class="sequenza-text">
       <div class="sequenza-meta"><span>Previous</span></div>
-      <div class="sequenza-name"><span class="sequenza-arrow" aria-hidden="true">←</span><span>${esc(prev.meta.titolo)}</span></div>
+      <div class="sequenza-name"><span class="sequenza-arrow" aria-hidden="true"><svg class="dm-icon dm-seq-arrow" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="22" cy="14" r="1.55"/><circle cx="18" cy="18" r="1.55"/></svg></span><span>${esc(prev.meta.titolo)}</span></div>
       ${prev.meta.ruolo ? `<div class="sequenza-role">${esc(prev.meta.ruolo)}</div>` : ''}
     </div>
     <div class="sequenza-thumb" aria-hidden="true">${renderSeqMedia(prev)}</div>
@@ -1647,7 +1647,7 @@ lavori.forEach((l, i) => {
     <div class="sequenza-thumb" aria-hidden="true">${renderSeqMedia(next)}</div>
     <div class="sequenza-text">
       <div class="sequenza-meta"><span>Next</span></div>
-      <div class="sequenza-name"><span>${esc(next.meta.titolo)}</span><span class="sequenza-arrow" aria-hidden="true">→</span></div>
+      <div class="sequenza-name"><span>${esc(next.meta.titolo)}</span><span class="sequenza-arrow" aria-hidden="true"><svg class="dm-icon dm-seq-arrow" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="22" cy="14" r="1.55"/><circle cx="18" cy="18" r="1.55"/></svg></span></div>
       ${next.meta.ruolo ? `<div class="sequenza-role">${esc(next.meta.ruolo)}</div>` : ''}
     </div>
   </a>` : '<span class="sequenza-vuoto" aria-hidden="true"></span>';
