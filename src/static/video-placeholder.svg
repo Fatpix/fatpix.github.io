@@ -30,13 +30,13 @@
 
     <!-- Labels -->
     <text x="0" y="65" font-family="'Anton', 'Arial Black', sans-serif" font-size="34" letter-spacing="3" fill="#ffffff">VIDEO PLACEHOLDER</text>
-    <text x="0" y="105" font-family="'Pixelify Sans', ui-monospace, Menlo, monospace" font-size="20" letter-spacing="2" fill="#888888">1920 × 1080 · 16:9 RATIO</text>
+    <text x="0" y="105" font-family="'Chakra Petch', 'Roboto Mono', ui-monospace, sans-serif" font-size="20" letter-spacing="2" fill="#888888">1920 × 1080 · 16:9 RATIO</text>
     <text x="0" y="140" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#555555">Manage and upload via CMS (/admin) or content/home.json</text>
   </g>
 
   <!-- Technical badges -->
-  <text x="50" y="65" font-family="'Pixelify Sans', monospace" font-size="14" fill="#ffffff" fill-opacity="0.4">ASPECT: 16:9</text>
-  <text x="1870" y="65" text-anchor="end" font-family="'Pixelify Sans', monospace" font-size="14" fill="#ffffff" fill-opacity="0.4">REC · 1920x1080 HD</text>
-  <text x="50" y="1035" font-family="'Pixelify Sans', monospace" font-size="14" fill="#ffffff" fill-opacity="0.4">FATPIX PORTFOLIO HERO</text>
-  <text x="1870" y="1035" text-anchor="end" font-family="'Pixelify Sans', monospace" font-size="14" fill="#ef1111">STATUS: READY FOR CMS</text>
+  <text x="50" y="65" font-family="'Chakra Petch', ui-monospace, sans-serif" font-size="14" fill="#ffffff" fill-opacity="0.4">ASPECT: 16:9</text>
+  <text x="1870" y="65" text-anchor="end" font-family="'Chakra Petch', ui-monospace, sans-serif" font-size="14" fill="#ffffff" fill-opacity="0.4">REC · 1920x1080 HD</text>
+  <text x="50" y="1035" font-family="'Chakra Petch', ui-monospace, sans-serif" font-size="14" fill="#ffffff" fill-opacity="0.4">FATPIX PORTFOLIO HERO</text>
+  <text x="1870" y="1035" text-anchor="end" font-family="'Chakra Petch', ui-monospace, sans-serif" font-size="14" fill="#ef1111">STATUS: READY FOR CMS</text>
 </svg>

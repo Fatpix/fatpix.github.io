@@ -404,12 +404,11 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="icon" href="${p}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
 <link rel="preload" href="${p}fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${p}fonts/pixelify-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="${p}css/tokens.css?v=3.2">
-<link rel="stylesheet" href="${p}css/style.css?v=5.39">
+<link rel="stylesheet" href="${p}css/tokens.css?v=3.3">
+<link rel="stylesheet" href="${p}css/style.css?v=5.45">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -1003,13 +1002,15 @@ ${fixedControlsHtml}
       var lastInShowcase = null;
       var canvasGrid = document.getElementById('figmaCanvasGrid');
 
+      var rafId = 0;
+      var lastTs = 0;
+
       function syncCanvasBg() {
         if (!canvasGrid) return;
-        // Parallasse concorde sul piano canvas: lo sfondo segue il senso delle card (wrap GPU modulo 28px)
-        var dpr = window.devicePixelRatio || 1;
+        // Parallasse concorde sul piano canvas: subpixel GPU fluido modulo 28px
         var bgX = (currentX - posStart) * 0.45;
-        var wrapX = Math.round((((bgX % 28) + 28) % 28 - 28) * dpr) / dpr;
-        canvasGrid.style.transform = 'translate3d(' + wrapX + 'px, 0, 0)';
+        var wrapX = (((bgX % 28) + 28) % 28) - 28;
+        canvasGrid.style.transform = 'translate3d(' + wrapX.toFixed(3) + 'px, 0, 0)';
       }
 
       function syncCounter(progress) {
@@ -1022,17 +1023,48 @@ ${fixedControlsHtml}
         if (figmaSectionCounter) figmaSectionCounter.textContent = text;
       }
 
-      function applyScrollPos() {
+      function renderTrack(x) {
+        track.style.transform = 'translate3d(' + x.toFixed(3) + 'px, 0, 0)';
+        syncCanvasBg();
+      }
+
+      function stepFrame(ts) {
+        rafId = 0;
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        var diff = targetX - currentX;
+        if (Math.abs(diff) < 0.08) {
+          currentX = targetX;
+          renderTrack(currentX);
+          lastTs = 0;
+          return;
+        }
+        var alpha = 1 - Math.exp(-18 * dt);
+        currentX += diff * alpha;
+        renderTrack(currentX);
+        rafId = window.requestAnimationFrame(stepFrame);
+      }
+
+      function applyScrollPos(instant) {
         var scY = window.pageYOffset || document.documentElement.scrollTop || 0;
         var rectTop = containerTopDoc - scY;
         var progress = Math.min(Math.max((stickyTop - rectTop) / scrollable, 0), 1);
         targetX = posStart + progress * (posEnd - posStart);
-        currentX = targetX;
-        var dpr = window.devicePixelRatio || 1;
-        var snappedX = Math.round(currentX * dpr) / dpr;
-        track.style.transform = 'translate3d(' + snappedX + 'px, 0, 0)';
-        syncCanvasBg();
         syncCounter(progress);
+        if (instant || Math.abs(targetX - currentX) < 0.08) {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          lastTs = 0;
+          currentX = targetX;
+          renderTrack(currentX);
+          return;
+        }
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(stepFrame);
+        }
       }
 
       function getActiveMobileIdx() {
@@ -1132,7 +1164,7 @@ ${fixedControlsHtml}
         containerTopDoc = container.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
         trackWCache = track.offsetWidth;
         trackHCache = track.offsetHeight;
-        applyScrollPos();
+        applyScrollPos(true);
         updateAllFrameDims();
       }
 
@@ -1242,8 +1274,12 @@ ${fixedControlsHtml}
     }
   }
 
-  // ── Custom Pixel Video Player (Fatpix Style) ──
+  // ── Custom Glass Video Player (Wallhack / Fatpix v5.40) ──
   function initPixelVideoPlayers() {
+    var PLAY_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.8a.6.6 0 0 1 .9-.52l8.4 5.2a.6.6 0 0 1 0 1.04l-8.4 5.2a.6.6 0 0 1-.9-.52V2.8z"/></svg>';
+    var PAUSE_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.8" width="3" height="10.4" rx="0.8"/><rect x="9.5" y="2.8" width="3" height="10.4" rx="0.8"/></svg>';
+    var MUTE_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.2 4.6 6H2.5v4h2.1L8 12.8V3.2Z"/><path d="m11 6 3 4m0-4-3 4"/></svg>';
+    var SOUND_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.2 4.6 6H2.5v4h2.1L8 12.8V3.2Z"/><path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8m2-6.6a6 6 0 0 1 0 8.4"/></svg>';
     var videos = document.querySelectorAll('video');
     videos.forEach(function(video) {
       if (video.getAttribute('data-pixel-player-init')) return;
@@ -1255,12 +1291,13 @@ ${fixedControlsHtml}
       var hud = document.createElement('div');
       hud.className = 'pixel-player-hud';
       hud.setAttribute('role', 'toolbar');
-      hud.setAttribute('aria-label', 'Pixel Video Player');
+      hud.setAttribute('aria-label', 'Controlli video');
 
       var playBtn = document.createElement('button');
       playBtn.type = 'button';
       playBtn.className = 'pixel-btn pixel-btn-play' + (!video.paused ? ' attivo' : '');
-      playBtn.innerHTML = '<span class="pixel-icon">' + (!video.paused ? '❚❚' : '▶') + '</span><span class="pixel-lbl">' + (!video.paused ? 'PAUSE' : 'PLAY') + '</span>';
+      playBtn.setAttribute('aria-label', !video.paused ? 'Pausa' : 'Riproduci');
+      playBtn.innerHTML = !video.paused ? PAUSE_SVG : PLAY_SVG;
 
       var timeline = document.createElement('div');
       timeline.className = 'pixel-timeline';
@@ -1286,7 +1323,8 @@ ${fixedControlsHtml}
       var muteBtn = document.createElement('button');
       muteBtn.type = 'button';
       muteBtn.className = 'pixel-btn pixel-btn-mute' + (!video.muted ? ' attivo' : '');
-      muteBtn.innerHTML = '<span class="pixel-icon">' + (!video.muted ? '🔊' : '🔇') + '</span><span class="pixel-lbl">' + (!video.muted ? 'SOUND' : 'MUTE') + '</span>';
+      muteBtn.setAttribute('aria-label', !video.muted ? 'Disattiva audio' : 'Attiva audio');
+      muteBtn.innerHTML = !video.muted ? SOUND_SVG : MUTE_SVG;
 
       hud.appendChild(playBtn);
       hud.appendChild(timeline);
@@ -1341,33 +1379,27 @@ ${fixedControlsHtml}
       });
 
       video.addEventListener('play', function() {
-        var ic = playBtn.querySelector('.pixel-icon');
-        var lb = playBtn.querySelector('.pixel-lbl');
-        if (ic) ic.textContent = '❚❚';
-        if (lb) lb.textContent = 'PAUSE';
+        playBtn.innerHTML = PAUSE_SVG;
+        playBtn.setAttribute('aria-label', 'Pausa');
         playBtn.classList.add('attivo');
       });
 
       video.addEventListener('pause', function() {
-        var ic = playBtn.querySelector('.pixel-icon');
-        var lb = playBtn.querySelector('.pixel-lbl');
-        if (ic) ic.textContent = '▶';
-        if (lb) lb.textContent = 'PLAY';
+        playBtn.innerHTML = PLAY_SVG;
+        playBtn.setAttribute('aria-label', 'Riproduci');
         playBtn.classList.remove('attivo');
         var w = video.closest('.pixel-video-wrap');
         if (w) w.classList.add('mostra-hud');
       });
 
       video.addEventListener('volumechange', function() {
-        var ic = muteBtn.querySelector('.pixel-icon');
-        var lb = muteBtn.querySelector('.pixel-lbl');
         if (video.muted) {
-          if (ic) ic.textContent = '🔇';
-          if (lb) lb.textContent = 'MUTE';
+          muteBtn.innerHTML = MUTE_SVG;
+          muteBtn.setAttribute('aria-label', 'Attiva audio');
           muteBtn.classList.remove('attivo');
         } else {
-          if (ic) ic.textContent = '🔊';
-          if (lb) lb.textContent = 'SOUND';
+          muteBtn.innerHTML = SOUND_SVG;
+          muteBtn.setAttribute('aria-label', 'Disattiva audio');
           muteBtn.classList.add('attivo');
         }
       });

@@ -23,13 +23,13 @@
   --wh-glass-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.92), 0 2px 6px rgba(14, 14, 14, 0.10);
   --wh-ease: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Typography — Wallhack heading (Chakra Petch) + body (Inter); keep Anton & Pixelify Sans for menu */
+  /* Typography — Wallhack heading (Chakra Petch) + body (Inter); keep Anton for display logo */
   --font-wh-heading: "Chakra Petch", "Roboto Mono", ui-monospace, sans-serif;
   --font-wh-body: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-testo: var(--font-wh-body);
   --font-titoli: var(--font-wh-heading);
   --font-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
-  --font-mono: "Pixelify Sans", ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: var(--font-wh-heading);
 
   --testo-xs: 0.75rem;
   --testo-s: 0.875rem;
