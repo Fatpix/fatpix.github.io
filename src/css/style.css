@@ -512,10 +512,10 @@ button.wh-slider-pill:hover {
 
 .wh-spec-metrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem 1.15rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 1.15rem;
   align-items: start;
-  padding-block: 0.35rem 0.5rem;
+  padding-block: 0.45rem 0.5rem;
   border-top: none;
   border-bottom: none;
 }
@@ -523,18 +523,14 @@ button.wh-slider-pill:hover {
 .wh-spec-metric {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.24rem;
   min-width: 0;
-}
-
-.wh-spec-metric.is-wide {
-  grid-column: 1 / -1;
 }
 
 .wh-spec-k {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.36rem;
   font-family: var(--font-wh-body);
   font-size: 0.65rem;
   font-weight: 300;
@@ -550,7 +546,9 @@ button.wh-slider-pill:hover {
   letter-spacing: 0.02em;
   color: #0e0e0e;
   line-height: 1.25;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wh-spec-desc {
@@ -1942,10 +1940,15 @@ body.pagina-progetto.figma-dark .figma-dock button.attivo {
 }
 
 .dm-metric {
-  width: 12px;
-  height: 11px;
-  opacity: 0.72;
+  width: 15px;
+  height: 13px;
+  color: #0e0e0e;
+  opacity: 0.9;
   transition: color 160ms var(--wh-ease), opacity 160ms var(--wh-ease);
+}
+body.wh-dark .dm-metric,
+body.pagina-progetto.figma-dark .dm-metric {
+  color: #f9f9f9;
 }
 
 .wh-spec-metric:hover .dm-metric {

@@ -410,7 +410,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.3">
-<link rel="stylesheet" href="${p}css/style.css?v=5.56">
+<link rel="stylesheet" href="${p}css/style.css?v=5.57">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
