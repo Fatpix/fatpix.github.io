@@ -4142,3 +4142,9 @@ body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .phone-3d-stag
 
 
 
+
+/* Pagina progetto: Back sotto al nome, barra strumenti in alto */
+@media (max-width: 44rem) {
+  body.pagina-progetto .menu-voci a { top: calc(env(safe-area-inset-top, 0px) + 1.96rem) !important; left: 0.95rem !important; right: auto !important; }
+  body.pagina-progetto .wh-fixed-controls { top: calc(env(safe-area-inset-top, 0px) + 0.75rem) !important; }
+}
