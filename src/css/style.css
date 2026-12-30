@@ -4148,3 +4148,22 @@ body.pagina-progetto.figma-dark .progetto-dettaglio.is-proto-open .phone-3d-stag
   body.pagina-progetto .menu-voci a { top: calc(env(safe-area-inset-top, 0px) + 1.96rem) !important; left: 0.95rem !important; right: auto !important; }
   body.pagina-progetto .wh-fixed-controls { top: calc(env(safe-area-inset-top, 0px) + 0.75rem) !important; }
 }
+
+/* Home: icone nel box progetto (solo desktop) */
+.wh-spec-k .dm-icon { display: none; }
+@media (min-width: 44.0625rem) {
+  .wh-spec-k { display: flex; align-items: center; gap: 0.4rem; }
+  .wh-spec-k .dm-icon { display: block; }
+}
+
+/* Pagina progetto: barra "progetto successivo" con lo stesso vetro dei bottoni */
+body.pagina-progetto .sequenza { background: var(--wh-glass-bg); backdrop-filter: blur(var(--wh-glass-blur)); -webkit-backdrop-filter: blur(var(--wh-glass-blur)); box-shadow: var(--wh-glass-shadow); border: 0; border-radius: 2px; overflow: hidden; }
+body.pagina-progetto.figma-dark .sequenza { background: rgba(24, 24, 24, 0.62); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 4px 14px rgba(0, 0, 0, 0.45); }
+
+/* Home: il ruolo lungo va a capo */
+#whSpecRole { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-wrap: balance; }
+.wh-spec-metrics { grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1fr) !important; column-gap: 1.5rem !important; }
+#whSpecClient { white-space: normal; overflow-wrap: anywhere; }
+/* Home: stesso spazio tra le tre voci, margini uguali ai lati */
+.wh-spec-metrics { grid-template-columns: auto auto auto !important; justify-content: space-between !important; column-gap: 1rem !important; }
+#whSpecRole { max-width: 7.5rem; }

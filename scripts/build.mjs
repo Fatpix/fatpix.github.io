@@ -362,6 +362,11 @@ const pageLoaderHtml = `<div id="pageLoader" class="page-loader" aria-hidden="tr
 </div>`;
 
 // Layout comune. depth = profondità della pagina (0 = radice) per costruire i percorsi relativi.
+const dmIcoYear = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.55"/><circle cx="6" cy="2" r="1.55"/><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="2" r="1.55"/><circle cx="26" cy="2" r="1.55"/><circle cx="2" cy="6" r="1.55"/><circle cx="26" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="18" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="2" cy="18" r="1.55"/><circle cx="26" cy="18" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="22" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/><circle cx="22" cy="22" r="1.55"/><circle cx="26" cy="22" r="1.55"/></svg>';
+const dmIcoClient = '<svg class="dm-icon dm-metric" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="6" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="10" cy="18" r="1.55"/><circle cx="14" cy="18" r="1.55"/><circle cx="18" cy="18" r="1.55"/><circle cx="22" cy="22" r="1.55"/></svg>';
+const dmIcoRole = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="14" cy="2" r="1.55"/><circle cx="10" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="22" cy="18" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/></svg>';
+const dmIcoTeam = '<svg class="dm-icon dm-metric" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.55"/><circle cx="10" cy="4" r="1.55"/><circle cx="18" cy="4" r="1.55"/><circle cx="22" cy="4" r="1.55"/><circle cx="6" cy="8" r="1.55"/><circle cx="10" cy="8" r="1.55"/><circle cx="18" cy="8" r="1.55"/><circle cx="22" cy="8" r="1.55"/><circle cx="2" cy="16" r="1.55"/><circle cx="6" cy="12" r="1.55"/><circle cx="10" cy="12" r="1.55"/><circle cx="14" cy="16" r="1.55"/><circle cx="18" cy="12" r="1.55"/><circle cx="22" cy="12" r="1.55"/><circle cx="26" cy="16" r="1.55"/></svg>';
+
 function page({ depth, title, desc, current, body, root, back, hero_html = '', tail_html = '' }) {
   const p = root ? '/' : '../'.repeat(depth);
   const home = p || './';
@@ -410,7 +415,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.3">
-<link rel="stylesheet" href="${p}css/style.css?v=5.66">
+<link rel="stylesheet" href="${p}css/style.css?v=5.71">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -1589,9 +1594,9 @@ const homeBody = `<section class="wh-slider" id="whSlider" aria-label="Progetti 
     <aside class="wh-spec-panel" aria-live="polite">
       <h1 class="wh-spec-title" id="whSpecTitle">${esc(firstProj.meta.titolo || '')}</h1>
       <div class="wh-spec-metrics">
-        <div class="wh-spec-metric"><span class="wh-spec-k">Year</span><span class="wh-spec-v" id="whSpecYear">${esc(firstProj.meta.anno || '—')}</span></div>
-        <div class="wh-spec-metric"><span class="wh-spec-k">Role</span><span class="wh-spec-v" id="whSpecRole">${esc(firstProj.meta.ruolo || '—')}</span></div>
-        <div class="wh-spec-metric"><span class="wh-spec-k">Client</span><span class="wh-spec-v" id="whSpecClient">${esc(firstProj.meta.cliente || 'Studio')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">${dmIcoYear}<span>Year</span></span><span class="wh-spec-v" id="whSpecYear">${esc(firstProj.meta.anno || '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">${dmIcoRole}<span>Role</span></span><span class="wh-spec-v" id="whSpecRole">${esc(firstProj.meta.ruolo || '—')}</span></div>
+        <div class="wh-spec-metric"><span class="wh-spec-k">${dmIcoClient}<span>Client</span></span><span class="wh-spec-v" id="whSpecClient">${esc(firstProj.meta.cliente || 'Studio')}</span></div>
       </div>
       <p class="wh-spec-desc" id="whSpecDesc">${esc(cleanDesc(firstProj.body))}</p>
       <div class="wh-spec-actions">
@@ -1624,6 +1629,7 @@ const antiFlicker = `<script>try{var r=false,n=performance.getEntriesByType('nav
 const loaderDiv = `<div id="loader" aria-hidden="true"><div class="loader-pannello sx"></div><div class="loader-pannello dx"></div><div class="loader-inner"><p class="loader-stato"><span id="loaderLabel"></span><span class="loader-cursore">_</span></p><div class="loader-barra" id="loaderBar"></div><p class="loader-pct" id="loaderPct">0% complete</p><p class="loader-firma">Fatpix</p></div></div>`;
 let homeHtml = readFileSync(`${OUT}/index.html`, 'utf8');
 homeHtml = homeHtml.replace(/class="pagina-home[^"]*">/, '$&' + antiFlicker + loaderDiv).replace('</body>', '<script src="loader.js?v=4.0"></script></body>');
+homeHtml = homeHtml.replace('</body>', () => `<script>(function(){var r=document.getElementById('whSpecRole');if(!r)return;function fit(){r.style.width='';var g=document.createRange();g.selectNodeContents(r);var w=0;[].forEach.call(g.getClientRects(),function(c){w=Math.max(w,c.width)});if(w)r.style.width=Math.ceil(w)+'px'}new MutationObserver(fit).observe(r,{childList:true,characterData:true,subtree:true});addEventListener('resize',fit);fit();if(document.fonts)document.fonts.ready.then(fit)})();</script></body>`);
 writeFileSync(`${OUT}/index.html`, homeHtml);
 
 // Dettaglio
@@ -1660,10 +1666,6 @@ lavori.forEach((l, i) => {
   ${nextCard}
 </nav>`;
 
-  const dmIcoYear = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.55"/><circle cx="6" cy="2" r="1.55"/><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="18" cy="2" r="1.55"/><circle cx="22" cy="2" r="1.55"/><circle cx="26" cy="2" r="1.55"/><circle cx="2" cy="6" r="1.55"/><circle cx="26" cy="6" r="1.55"/><circle cx="2" cy="10" r="1.55"/><circle cx="10" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="26" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="18" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="2" cy="18" r="1.55"/><circle cx="26" cy="18" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="22" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/><circle cx="22" cy="22" r="1.55"/><circle cx="26" cy="22" r="1.55"/></svg>';
-  const dmIcoClient = '<svg class="dm-icon dm-metric" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="10" cy="2" r="1.55"/><circle cx="14" cy="2" r="1.55"/><circle cx="6" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="18" cy="10" r="1.55"/><circle cx="10" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="2" cy="22" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="10" cy="18" r="1.55"/><circle cx="14" cy="18" r="1.55"/><circle cx="18" cy="18" r="1.55"/><circle cx="22" cy="22" r="1.55"/></svg>';
-  const dmIcoRole = '<svg class="dm-icon dm-metric" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><circle cx="14" cy="2" r="1.55"/><circle cx="10" cy="6" r="1.55"/><circle cx="18" cy="6" r="1.55"/><circle cx="6" cy="10" r="1.55"/><circle cx="14" cy="10" r="1.55"/><circle cx="22" cy="10" r="1.55"/><circle cx="2" cy="14" r="1.55"/><circle cx="14" cy="14" r="1.55"/><circle cx="26" cy="14" r="1.55"/><circle cx="6" cy="18" r="1.55"/><circle cx="22" cy="18" r="1.55"/><circle cx="10" cy="22" r="1.55"/><circle cx="14" cy="22" r="1.55"/><circle cx="18" cy="22" r="1.55"/></svg>';
-  const dmIcoTeam = '<svg class="dm-icon dm-metric" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.55"/><circle cx="10" cy="4" r="1.55"/><circle cx="18" cy="4" r="1.55"/><circle cx="22" cy="4" r="1.55"/><circle cx="6" cy="8" r="1.55"/><circle cx="10" cy="8" r="1.55"/><circle cx="18" cy="8" r="1.55"/><circle cx="22" cy="8" r="1.55"/><circle cx="2" cy="16" r="1.55"/><circle cx="6" cy="12" r="1.55"/><circle cx="10" cy="12" r="1.55"/><circle cx="14" cy="16" r="1.55"/><circle cx="18" cy="12" r="1.55"/><circle cx="22" cy="12" r="1.55"/><circle cx="26" cy="16" r="1.55"/></svg>';
   const metaItems = [
     m.titolo ? `<div class="progetto-meta-title"><dt>Project</dt><dd><h1>${esc(m.titolo)}</h1></dd></div>` : '',
     m.anno ? `<div class="progetto-meta-year"><dt>${dmIcoYear}<span>Year</span></dt><dd>${esc(m.anno)}</dd></div>` : '',
