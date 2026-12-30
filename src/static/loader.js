@@ -30,7 +30,8 @@
     if (skipOnce) sessionStorage.removeItem('fatpix_skip_loader_once');
   } catch (e) {}
 
-  var alreadyShown = sessionStorage.getItem('portfolio_loader_shown');
+  var alreadyShown = null;
+  try { alreadyShown = sessionStorage.getItem('portfolio_loader_shown'); } catch (e) {}
 
   // Se si arriva da Works o da navigazione interna (e non è un reload): salta il loader!
   if (!isReload && (skipOnce || (isInternalNav && alreadyShown))) {
@@ -46,66 +47,38 @@
     sessionStorage.setItem('portfolio_loader_shown', '1');
   } catch (e) {}
 
-  var log  = document.getElementById('loaderLog');
-  var fill = document.getElementById('loaderFill');
-  var pct  = document.getElementById('loaderPct');
-  if (!log || !fill || !pct) return;
+  var label = document.getElementById('loaderLabel');
+  var bar   = document.getElementById('loaderBar');
+  var pct   = document.getElementById('loaderPct');
+  if (!label || !bar || !pct) return;
 
-  var steps = [
-    'Creating lobby',
-    'Joining lobby',
-    'Loading assets',
-    'Loading works',
-    'All systems go'
-  ];
+  var steps = ['Creating lobby', 'Joining lobby', 'Loading assets', 'Loading works', 'All systems go'];
+  var BLOCKS = 20;
+  var DURATION = 3000; // ms: durata della barra
 
+  for (var b = 0; b < BLOCKS; b++) bar.appendChild(document.createElement('i'));
+  var blocks = bar.children;
   document.body.style.overflow = 'hidden';
 
-  // Pre-crea tutte le 5 righe per bloccare l'altezza ed evitare qualsiasi reflow o layout shift
-  log.innerHTML = '';
-  var rowElements = [];
-  for (var s = 0; s < steps.length; s++) {
-    var riga = document.createElement('div');
-    riga.className = 'loader-riga';
-    var label = document.createElement('span');
-    label.className = 'step-label';
-    label.textContent = steps[s];
-    var status = document.createElement('span');
-    status.className = 'step-status';
-    status.textContent = '...';
-    riga.appendChild(label);
-    riga.appendChild(status);
-    log.appendChild(riga);
-    rowElements.push({ riga: riga, status: status });
+  function close() {
+    el.classList.add('apri');
+    setTimeout(function () {
+      el.remove();
+      document.body.style.overflow = '';
+    }, 850);
   }
 
-  var i = 0;
-
-  function tick() {
-    if (i > 0 && i - 1 < rowElements.length) {
-      rowElements[i - 1].status.textContent = 'OK';
-      rowElements[i - 1].status.classList.add('ok');
-    }
-
-    var progress = Math.round((i / steps.length) * 100);
-    fill.style.width = progress + '%';
-    pct.textContent  = progress + '%';
-
-    if (i >= steps.length) {
-      setTimeout(function () {
-        el.classList.add('nascosto');
-        el.addEventListener('transitionend', function () {
-          el.remove();
-          document.body.style.overflow = '';
-        }, { once: true });
-      }, 350);
-      return;
-    }
-
-    rowElements[i].riga.classList.add('visibile');
-    i++;
-    setTimeout(tick, 260 + Math.random() * 160);
+  var start = null;
+  function frame(now) {
+    if (start === null) start = now;
+    var t = Math.min((now - start) / DURATION, 1);
+    var step = steps[Math.min(Math.floor(t * steps.length), steps.length - 1)];
+    if (label.textContent !== step) label.textContent = step;
+    pct.textContent = Math.floor(t * 100) + '% complete';
+    var on = Math.floor(t * BLOCKS);
+    for (var i = 0; i < BLOCKS; i++) blocks[i].className = i < on ? 'on' : '';
+    if (t < 1) requestAnimationFrame(frame);
+    else setTimeout(close, 450);
   }
-
-  setTimeout(tick, 100);
+  requestAnimationFrame(frame);
 })();
