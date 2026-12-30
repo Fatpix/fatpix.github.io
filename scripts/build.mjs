@@ -415,7 +415,7 @@ function page({ depth, title, desc, current, body, root, back, hero_html = '', t
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="${p}css/tokens.css?v=3.3">
-<link rel="stylesheet" href="${p}css/style.css?v=5.71">
+<link rel="stylesheet" href="${p}css/style.css?v=5.76">
 </head>
 <body${bodyCls}>${projectThemeSync}
 ${pageLoaderHtml}
@@ -1664,7 +1664,7 @@ lavori.forEach((l, i) => {
   const nav = `<nav class="sequenza" aria-label="More works">
   ${prevCard}
   ${nextCard}
-</nav>`;
+</nav><script>(function(){var n=document.querySelector('.sequenza');function c(){n.style.marginLeft=n.style.marginRight='';var r=n.getBoundingClientRect(),d=r.left-(document.documentElement.clientWidth-r.right);if(d>0)n.style.marginRight=d+'px';else n.style.marginLeft=-d+'px'}c();addEventListener('resize',c);addEventListener('load',c)})();</script>`;
 
   const metaItems = [
     m.titolo ? `<div class="progetto-meta-title"><dt>Project</dt><dd><h1>${esc(m.titolo)}</h1></dd></div>` : '',
